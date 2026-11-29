@@ -1,7 +1,7 @@
 // PLAY GAME サイトの Service Worker
 // ・ページとデータはネット優先（いつも最新）。つながらないときだけ前回の内容を表示する
 // ・画像やフォントは一度読んだらキャッシュから出す
-const VERSION = "pg-v1";
+const VERSION = "pg-v2";
 const SHELL = [
   "./",
   "./index.html",

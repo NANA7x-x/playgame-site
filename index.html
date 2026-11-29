@@ -458,7 +458,7 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
 @media(max-width:620px){.dhead{grid-template-columns:minmax(0,1fr)}.dstat{justify-self:start}}
 .appbox{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .appbox p{margin:0;font-size:13px;opacity:.85;flex:1 1 180px}
-.appbox[hidden]{display:none}
+.appbox[hidden],.appbox button[hidden]{display:none}
 #appDlg{max-width:min(420px,92vw);background:var(--panel2);color:var(--ink);border:2px solid var(--pink);border-radius:12px;padding:18px 18px 14px;box-shadow:6px 6px 0 #000}
 #appDlg::backdrop{background:#0008}
 #appDlg h3{margin:0 0 10px;font:18px "DotGothic16",monospace}
@@ -544,7 +544,7 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
       <div class="st" style="animation-delay:.22s">
         <h3 class="sh"><span class="ic"></span>リンク</h3>
         <div class="links" id="linkList"></div>
-        <div class="appbox" id="appBox" hidden><p>📲 PLAY GAMEをアプリみたいにホーム画面に置けます</p><button type="button" class="tbtn" id="appBtn">ホーム画面に追加</button></div>
+        <div class="appbox" id="appBox" hidden><p id="appMsg">📲 ホーム画面に置いたり、新しいイベントの通知を受け取ったりできます</p><button type="button" class="tbtn" id="notiBtn" hidden>🔔 通知を受け取る</button><button type="button" class="tbtn" id="appBtn" hidden>ホーム画面に追加</button></div>
       </div>
     </div>
   </section>
@@ -1192,31 +1192,81 @@ loadSheet().catch(() => {}).finally(run);
 }
 </script>
 
-<dialog id="appDlg" aria-labelledby="appDlgT"><h3 id="appDlgT">ホーム画面に追加する方法</h3><ol id="appSteps"></ol><div class="row"><button type="button" class="tbtn" id="appClose">とじる</button></div></dialog>
+<dialog id="appDlg" aria-labelledby="appDlgT"><h3 id="appDlgT">ホーム画面に追加する方法</h3><ol id="appSteps"></ol><p id="appNote" style="margin:0 0 12px;font-size:13px;opacity:.85"></p><div class="row"><button type="button" class="tbtn" id="appClose">とじる</button></div></dialog>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
 (() => {
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  const APP_ID = "0e3f6f4b-ed46-4e6b-b550-21209b7338dc";
+  const SCOPE = location.pathname.replace(/[^/]*$/, "");
+  // Service Worker は OneSignal 用とオフライン用を1つにまとめたもの（OneSignalSDKWorker.js）
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("OneSignalSDKWorker.js", { scope: SCOPE }).catch(() => {}));
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const box = document.getElementById("appBox"), btn = document.getElementById("appBtn");
-  const dlg = document.getElementById("appDlg"), steps = document.getElementById("appSteps");
-  if (standalone || !box) return;
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const $id = (x) => document.getElementById(x);
+  const box = $id("appBox"), btn = $id("appBtn"), nbtn = $id("notiBtn"), msg = $id("appMsg");
+  const dlg = $id("appDlg"), steps = $id("appSteps"), note = $id("appNote");
+  if (!box) return;
+  const open = () => dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+  $id("appClose").addEventListener("click", () => dlg.close ? dlg.close() : dlg.removeAttribute("open"));
+
+  /* ---- ホーム画面に追加 ---- */
   let deferred = null;
-  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; box.hidden = false; });
-  addEventListener("appinstalled", () => { box.hidden = true; deferred = null; });
-  if (ios || /Android/.test(ua)) box.hidden = false;
-  const guide = () => {
+  const showAdd = (v) => { btn.hidden = !v; refresh(); };
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; showAdd(true); });
+  addEventListener("appinstalled", () => { deferred = null; showAdd(false); });
+  btn.hidden = standalone || !(ios || /Android/.test(ua));
+  btn.addEventListener("click", async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; return; }
     steps.innerHTML = ios
       ? "<li>Safariでこのページを開く</li><li>下（iPadは上）の共有ボタン <b>⬆️</b> をタップ</li><li>「<b>ホーム画面に追加</b>」を選んで「追加」</li>"
       : "<li>ブラウザ右上の <b>︙</b> メニューを開く</li><li>「<b>ホーム画面に追加</b>」または「<b>アプリをインストール</b>」を選ぶ</li><li>「追加」/「インストール」をタップ</li>";
-    dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
-  };
-  btn.addEventListener("click", async () => {
-    if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; return; }
-    guide();
+    note.textContent = ios ? "iPhoneで通知を受け取るには、追加したアプリから開いて「🔔 通知を受け取る」を押してね。" : "";
+    open();
   });
-  document.getElementById("appClose").addEventListener("click", () => dlg.close ? dlg.close() : dlg.removeAttribute("open"));
+
+  /* ---- 通知（OneSignal） ---- */
+  const pushOK = "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
+  let OS = null;
+  const notiState = () => {
+    if (!OS) return pushOK ? "off" : (ios && !standalone ? "ios" : "none");
+    if (OS.Notifications.permission && OS.User.PushSubscription.optedIn) return "on";
+    if (typeof Notification !== "undefined" && Notification.permission === "denied") return "denied";
+    return "off";
+  };
+  function refresh() {
+    const st = notiState();
+    nbtn.hidden = st === "none" || st === "on";
+    nbtn.textContent = "🔔 通知を受け取る";
+    msg.textContent = st === "on" ? "🔔 通知オン：新しいイベントやお知らせが届きます"
+      : st === "denied" ? "🔕 通知がブロックされています（ブラウザの設定から許可してね）"
+      : st === "ios" ? "📲 iPhoneはホーム画面に追加すると通知を受け取れます"
+      : "📲 ホーム画面に置いたり、新しいイベントの通知を受け取ったりできます";
+    box.hidden = btn.hidden && nbtn.hidden && st !== "on" && st !== "denied" && st !== "ios";
+  }
+  nbtn.addEventListener("click", async () => {
+    if (ios && !standalone) { btn.click(); return; }
+    if (!OS) { msg.textContent = "読み込み中です。少し待ってからもう一度押してね"; return; }
+    try { await OS.Notifications.requestPermission(); if (OS.Notifications.permission) await OS.User.PushSubscription.optIn(); } catch (e) {}
+    refresh();
+  });
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async (OneSignal) => {
+    try {
+      await OneSignal.init({
+        appId: APP_ID,
+        serviceWorkerPath: SCOPE.replace(/^\//, "") + "OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: SCOPE },
+        notifyButton: { enable: false },
+        welcomeNotification: { title: "PLAY GAME", message: "通知をオンにしました！新しいイベントやお知らせをお届けします" },
+      });
+      OS = OneSignal;
+      OneSignal.User.PushSubscription.addEventListener("change", refresh);
+      OneSignal.Notifications.addEventListener("permissionChange", refresh);
+    } catch (e) {}
+    refresh();
+  });
+  refresh();
 })();
 </script>
 </body>
