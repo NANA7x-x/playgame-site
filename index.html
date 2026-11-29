@@ -456,8 +456,11 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
 .c-ap .spec{grid-template-columns:minmax(0,1fr);gap:2px 0}.c-ap .spec dd{margin-bottom:8px}
 .dlinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 @media(max-width:620px){.dhead{grid-template-columns:minmax(0,1fr)}.dstat{justify-self:start}}
-.appbox{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.appbox p{margin:0;font-size:13px;opacity:.85;flex:1 1 180px}
+.appbox{margin-top:18px;display:flex;flex-direction:column;gap:8px;border-color:var(--c)}
+.appbox .t{font:400 22px "DotGothic16",monospace}
+.appbox p{margin:0;color:var(--muted);font-size:14px}
+.appbox .abtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.appbox .tbtn{border-color:var(--c)}
 .appbox[hidden],.appbox button[hidden]{display:none}
 #appDlg{max-width:min(420px,92vw);background:var(--panel2);color:var(--ink);border:2px solid var(--pink);border-radius:12px;padding:18px 18px 14px;box-shadow:6px 6px 0 #000}
 #appDlg::backdrop{background:#0008}
@@ -544,7 +547,7 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
       <div class="st" style="animation-delay:.22s">
         <h3 class="sh"><span class="ic"></span>リンク</h3>
         <div class="links" id="linkList"></div>
-        <div class="appbox" id="appBox" hidden><p id="appMsg">📲 ホーム画面に置いたり、新しいイベントの通知を受け取ったりできます</p><button type="button" class="tbtn" id="notiBtn" hidden>🔔 通知を受け取る</button><button type="button" class="tbtn" id="appBtn" hidden>ホーム画面に追加</button></div>
+        <div class="card appbox" id="appBox" style="--c:var(--mint)" hidden><span class="t">アプリ・通知</span><p id="appMsg">ホーム画面に置いたり、新しいイベントの通知を受け取ったりできます</p><div class="abtns"><button type="button" class="tbtn" id="notiBtn" hidden>🔔 通知を受け取る</button><button type="button" class="tbtn" id="appBtn" hidden>📲 ホーム画面に追加</button></div></div>
       </div>
     </div>
   </section>
@@ -1227,26 +1230,30 @@ loadSheet().catch(() => {}).finally(run);
 
   /* ---- 通知（OneSignal） ---- */
   const pushOK = "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
-  let OS = null;
+  let OS = null, osFail = false;
+  setTimeout(() => { if (!OS) { osFail = true; refresh(); } }, 9000);
   const notiState = () => {
-    if (!OS) return pushOK ? "off" : (ios && !standalone ? "ios" : "none");
+    if (ios && !standalone && !pushOK) return "ios";
+    if (!pushOK) return "none";
+    if (!OS) return osFail ? "fail" : "off";
     if (OS.Notifications.permission && OS.User.PushSubscription.optedIn) return "on";
     if (typeof Notification !== "undefined" && Notification.permission === "denied") return "denied";
     return "off";
   };
   function refresh() {
     const st = notiState();
-    nbtn.hidden = st === "none" || st === "on";
+    nbtn.hidden = st === "none" || st === "on" || st === "fail";
     nbtn.textContent = "🔔 通知を受け取る";
     msg.textContent = st === "on" ? "🔔 通知オン：新しいイベントやお知らせが届きます"
       : st === "denied" ? "🔕 通知がブロックされています（ブラウザの設定から許可してね）"
       : st === "ios" ? "📲 iPhoneはホーム画面に追加すると通知を受け取れます"
+      : st === "fail" ? (navigator.brave ? "🔕 Braveでは通知の読み込みが止められています（シールドをオフにするか、ChromeやSafariで開いてね）" : "🔕 通知の準備ができませんでした（広告ブロックをオフにするか、別のブラウザで試してね）")
       : "📲 ホーム画面に置いたり、新しいイベントの通知を受け取ったりできます";
-    box.hidden = btn.hidden && nbtn.hidden && st !== "on" && st !== "denied" && st !== "ios";
+    box.hidden = btn.hidden && nbtn.hidden && st !== "on" && st !== "denied" && st !== "ios" && st !== "fail";
   }
   nbtn.addEventListener("click", async () => {
     if (ios && !standalone) { btn.click(); return; }
-    if (!OS) { msg.textContent = "読み込み中です。少し待ってからもう一度押してね"; return; }
+    if (!OS) { msg.textContent = osFail ? msg.textContent : "読み込み中です。少し待ってからもう一度押してね"; return; }
     try { await OS.Notifications.requestPermission(); if (OS.Notifications.permission) await OS.User.PushSubscription.optIn(); } catch (e) {}
     refresh();
   });
@@ -1263,7 +1270,7 @@ loadSheet().catch(() => {}).finally(run);
       OS = OneSignal;
       OneSignal.User.PushSubscription.addEventListener("change", refresh);
       OneSignal.Notifications.addEventListener("permissionChange", refresh);
-    } catch (e) {}
+    } catch (e) { console.warn("OneSignal init failed", e); osFail = true; }
     refresh();
   });
   refresh();
