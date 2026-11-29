@@ -20,6 +20,11 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PLAY GAME">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+1p:wght@400;700&display=swap" rel="stylesheet">
@@ -451,6 +456,15 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
 .c-ap .spec{grid-template-columns:minmax(0,1fr);gap:2px 0}.c-ap .spec dd{margin-bottom:8px}
 .dlinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 @media(max-width:620px){.dhead{grid-template-columns:minmax(0,1fr)}.dstat{justify-self:start}}
+.appbox{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.appbox p{margin:0;font-size:13px;opacity:.85;flex:1 1 180px}
+.appbox[hidden]{display:none}
+#appDlg{max-width:min(420px,92vw);background:var(--panel2);color:var(--ink);border:2px solid var(--pink);border-radius:12px;padding:18px 18px 14px;box-shadow:6px 6px 0 #000}
+#appDlg::backdrop{background:#0008}
+#appDlg h3{margin:0 0 10px;font:18px "DotGothic16",monospace}
+#appDlg ol{margin:0 0 12px;padding-left:1.4em;line-height:1.8;font-size:14px}
+#appDlg .row{display:flex;justify-content:flex-end}
+@supports(padding:env(safe-area-inset-top)){body{padding-bottom:env(safe-area-inset-bottom)}}
 </style>
 </head>
 <body>
@@ -530,6 +544,7 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
       <div class="st" style="animation-delay:.22s">
         <h3 class="sh"><span class="ic"></span>リンク</h3>
         <div class="links" id="linkList"></div>
+        <div class="appbox" id="appBox" hidden><p>📲 PLAY GAMEをアプリみたいにホーム画面に置けます</p><button type="button" class="tbtn" id="appBtn">ホーム画面に追加</button></div>
       </div>
     </div>
   </section>
@@ -666,7 +681,7 @@ const loadSheet = async () => {
     const d = ymd(r["日付"]);
     return { month: ym(r["月"]) || (d ? d.slice(0, 7) : ""), d, date: r["日時"] || (d ? d.replace(/-/g, "/") : "日程調整中"),
       type: r["種類"] || "メイン", game: r["ゲーム"], name: r["イベント名"] || "イベント名未定", detail: r["詳細"] || "未定",
-      confirmed: /^(済|確定|○|◯|TRUE|true|yes|1)$/.test(r["確定"] || ""), status: r["募集状況"] || "調整中", period: r["募集期間"], open: r["募集開始"] || "", close: r["募集締切"] || "", capacity: r["定員"], conditions: lines(r["応募条件"]), apply: r["参加方法"], staffRoles: r["運営の役割"] || "", staffOpen: r["運営募集開始"] || "", staffClose: r["運営募集締切"] || "",
+      confirmed: /^(済|確定|確定済み|○|◯|TRUE|true|yes|1)$/.test(r["確定"] || "") || /^確定済/.test(r["予定確定日"] || ""), fixOn: r["予定確定日"] || "", status: r["募集状況"] || "調整中", period: r["募集期間"], open: r["募集開始"] || "", close: r["募集締切"] || "", capacity: r["定員"], conditions: lines(r["応募条件"]), apply: r["参加方法"], staffRoles: r["運営の役割"] || "", staffOpen: r["運営募集開始"] || "", staffClose: r["運営募集締切"] || "",
       rules: lines(r["ルール"]), note: r["備考"], kind: r["形式"] || "", who: r["対象"] || "", image: /^https:\/\/\S+$/.test(r["画像"] || "") ? r["画像"] : "", links: r["リンクURL"] ? [{ label: r["リンク名"] || "くわしく", url: r["リンクURL"] }] : [] };
   }).filter((e) => e.month);
   if (nw) window.SITE.news = nw.map((r) => ({ date: r["日付"], tag: r["タグ"], title: r["タイトル"], url: r["URL"] })).filter((n) => n.title);
@@ -727,9 +742,9 @@ EV.forEach((e) => {
   e.status = open != null && now < open ? "募集前" : close == null || now < close ? "募集中" : "締切";
 });
 const SC = { "募集中": "var(--mint)", "募集前": "var(--cyan)", "締切": "var(--pink)", "開催終了": "#8a7cc0", "調整中": "#8a7cc0" };
-/* 「◯月の企画」をDiscordに出す日（前の月の20日）を過ぎたら確定扱い。それまでは「予定」 */
+/* シートの「予定確定日」を過ぎたら確定扱い。空欄のときは、「◯月の企画」をDiscordに出す日（前の月の20日）で判断。それまでは「予定」 */
 const FIX_DAY = 20;
-const fixDate = (e) => { const m = /^(\d{4})-(\d{2})/.exec(e.month || ""); if (!m) return ""; let y = +m[1], mo = +m[2] - 1; if (mo === 0) { y--; mo = 12; } return `${y}-${String(mo).padStart(2, "0")}-${FIX_DAY}`; };
+const fixDate = (e) => { const f = /(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(e.fixOn || ""); if (f) return `${f[1]}-${f[2].padStart(2, "0")}-${f[3].padStart(2, "0")}`; const m = /^(\d{4})-(\d{2})/.exec(e.month || ""); if (!m) return ""; let y = +m[1], mo = +m[2] - 1; if (mo === 0) { y--; mo = 12; } return `${y}-${String(mo).padStart(2, "0")}-${FIX_DAY}`; };
 const fixed = (e) => e.confirmed === true || (!!fixDate(e) && todayStr >= fixDate(e));
 const tentChip = (e) => fixed(e) ? "" : '<span class="tent">予定</span>';
 const stChip = (st) => st ? `<span class="stc" style="--s:${SC[st] || "var(--violet)"}">${esc(st)}</span>` : "";
@@ -1177,5 +1192,32 @@ loadSheet().catch(() => {}).finally(run);
 }
 </script>
 
+<dialog id="appDlg" aria-labelledby="appDlgT"><h3 id="appDlgT">ホーム画面に追加する方法</h3><ol id="appSteps"></ol><div class="row"><button type="button" class="tbtn" id="appClose">とじる</button></div></dialog>
+<script>
+(() => {
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const box = document.getElementById("appBox"), btn = document.getElementById("appBtn");
+  const dlg = document.getElementById("appDlg"), steps = document.getElementById("appSteps");
+  if (standalone || !box) return;
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; box.hidden = false; });
+  addEventListener("appinstalled", () => { box.hidden = true; deferred = null; });
+  if (ios || /Android/.test(ua)) box.hidden = false;
+  const guide = () => {
+    steps.innerHTML = ios
+      ? "<li>Safariでこのページを開く</li><li>下（iPadは上）の共有ボタン <b>⬆️</b> をタップ</li><li>「<b>ホーム画面に追加</b>」を選んで「追加」</li>"
+      : "<li>ブラウザ右上の <b>︙</b> メニューを開く</li><li>「<b>ホーム画面に追加</b>」または「<b>アプリをインストール</b>」を選ぶ</li><li>「追加」/「インストール」をタップ</li>";
+    dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+  };
+  btn.addEventListener("click", async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; return; }
+    guide();
+  });
+  document.getElementById("appClose").addEventListener("click", () => dlg.close ? dlg.close() : dlg.removeAttribute("open"));
+})();
+</script>
 </body>
 </html>

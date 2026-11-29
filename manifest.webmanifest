@@ -1,0 +1,22 @@
+{
+  "name": "PLAY GAME（プレイゲーム）",
+  "short_name": "PLAY GAME",
+  "description": "PGのイベント情報・お知らせ・過去のイベント",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./?src=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0814",
+  "theme_color": "#0b0814",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "イベント情報", "url": "./#events", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "過去のイベント", "url": "./#archive", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
