@@ -2,6 +2,7 @@
  * PG 参加記録の受け口（Google Apps Script）
  * NANA Support が、イベントが終わったら「だれが出席・欠席したか」をここに送ってきます。
  * スプレッドシートの「参加記録」タブに書き込み、「参加回数」タブで人ごとの出席回数を数えます。
+ * エントリー（申し込み）が変わるたびに、「エントリー一覧」タブにも全イベントの申し込みを書きます。
  *
  * ・イベント登録ページ（もう1つの Apps Script）とは別のプロジェクトにしてください。
  * ・ウェブアプリとして公開するときは「次のユーザーとして実行：自分」「アクセスできるユーザー：全員」。
@@ -11,6 +12,7 @@ const SECRET = 'ここに合言葉';   // ← NANA Support の「参加記録 �
 const SHEET_ID = '1LB24cc6LTDr2vjWspo_GD8tI6QsYJ1Y7x2V4LCLdo_0';
 const TAB = '参加記録';
 const SUM_TAB = '参加回数';
+const ENTRY_TAB = 'エントリー一覧';
 const HEAD = ['キー', '日付', 'イベント名', 'イベントID', 'ユーザーID', '名前', '申込', 'チーム', 'VC（分）', 'チェックイン', '状態'];
 
 /** 最初に1回だけ ▶実行：スプレッドシートを使う許可を出して、「参加記録」「参加回数」タブを作る */
@@ -31,7 +33,9 @@ function doPost(e) {
     const ss = SpreadsheetApp.openById(SHEET_ID);
     const sh = ensure_(ss, body.head);
     if ((body.days || []).length) save_(sh, body.head, body.rows || [], body.days);
-    return out_({ ok: true, n: (body.rows || []).length });
+    const res = { ok: true, n: (body.rows || []).length };
+    if (body.entries) res.entries = saveEntries_(ss, body.entries);
+    return out_(res);
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
   } finally {
@@ -51,6 +55,28 @@ function save_(sh, head, rows, days) {
   });
   if (last > 1) sh.getRange(2, 1, last - 1, head.length).clearContent();
   if (all.length) sh.getRange(2, 1, all.length, head.length).setNumberFormat('@').setValues(all.map(function (r) { return r.map(String); }));
+}
+
+/** エントリー一覧：送られてきたイベントの行をまるごと入れかえる（取り消された申し込みも消える）。新しいイベントが上。 */
+function saveEntries_(ss, x) {
+  const head = x.head, rows = x.rows || [];
+  let sh = ss.getSheetByName(ENTRY_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(ENTRY_TAB);
+    sh.setFrozenRows(1);
+    sh.hideColumns(1); // イベントIDは隠す
+  }
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#2a1f45').setFontColor('#ffffff');
+  const last = sh.getLastRow();
+  const old = last > 1 ? sh.getRange(2, 1, last - 1, head.length).getValues() : [];
+  const keep = old.filter(function (r) { return String(r[0]) && String(r[0]) !== String(x.eventId); });
+  const num = function (v) { const n = parseInt(v, 10); return isNaN(n) ? 1e9 : n; };
+  const all = keep.concat(rows).map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) {
+    return String(b.r[1]).localeCompare(String(a.r[1])) || String(a.r[2]).localeCompare(String(b.r[2])) || num(a.r[3]) - num(b.r[3]) || a.i - b.i;
+  }).map(function (o) { return o.r; });
+  if (last > 1) sh.getRange(2, 1, last - 1, Math.max(head.length, sh.getLastColumn())).clearContent();
+  if (all.length) sh.getRange(2, 1, all.length, head.length).setNumberFormat('@').setValues(all.map(function (r) { return head.map(function (_, i) { return String(r[i] == null ? '' : r[i]); }); }));
+  return rows.length;
 }
 
 function ensure_(ss, head) {
