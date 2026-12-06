@@ -57,25 +57,32 @@ function save_(sh, head, rows, days) {
   if (all.length) sh.getRange(2, 1, all.length, head.length).setNumberFormat('@').setValues(all.map(function (r) { return r.map(String); }));
 }
 
-/** エントリー一覧：送られてきたイベントの行をまるごと入れかえる（取り消された申し込みも消える）。新しいイベントが上。 */
+/** エントリー一覧：送られてきたイベントの行をまるごと入れかえる（取り消された申し込みも消える）。新しいイベントが上。
+ *  フォームの項目は1項目1列。イベントごとに項目がちがうので、今ある列に足りない項目の列を足していく。 */
 function saveEntries_(ss, x) {
-  const head = x.head, rows = x.rows || [];
+  const rows = x.rows || [];
   let sh = ss.getSheetByName(ENTRY_TAB);
   if (!sh) {
     sh = ss.insertSheet(ENTRY_TAB);
     sh.setFrozenRows(1);
     sh.hideColumns(1); // イベントIDは隠す
   }
-  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#2a1f45').setFontColor('#ffffff');
-  const last = sh.getLastRow();
-  const old = last > 1 ? sh.getRange(2, 1, last - 1, head.length).getValues() : [];
-  const keep = old.filter(function (r) { return String(r[0]) && String(r[0]) !== String(x.eventId); });
+  const lastRow = sh.getLastRow(), lastCol = sh.getLastColumn();
+  const oldHead = lastRow >= 1 && lastCol >= 1 ? sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String) : [];
+  const old = lastRow > 1 && lastCol >= 1 ? sh.getRange(2, 1, lastRow - 1, lastCol).getValues() : [];
+  // 列：送られてきた列の順 ＋ 前からある列（前の版の「内容」列は使わない）
+  const head = x.head.slice();
+  oldHead.forEach(function (h) { if (h && h !== '内容' && head.indexOf(h) < 0) head.push(h); });
+  const pick = function (from, r) { const o = {}; from.forEach(function (h, i) { if (h) o[h] = r[i]; }); return head.map(function (h) { return o[h] == null ? '' : String(o[h]); }); };
+  const keep = old.filter(function (r) { return String(r[0]) && String(r[0]) !== String(x.eventId); }).map(function (r) { return pick(oldHead, r); });
+  const fresh = rows.map(function (r) { return pick(x.head, r); });
   const num = function (v) { const n = parseInt(v, 10); return isNaN(n) ? 1e9 : n; };
-  const all = keep.concat(rows).map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) {
+  const all = keep.concat(fresh).map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) {
     return String(b.r[1]).localeCompare(String(a.r[1])) || String(a.r[2]).localeCompare(String(b.r[2])) || num(a.r[3]) - num(b.r[3]) || a.i - b.i;
   }).map(function (o) { return o.r; });
-  if (last > 1) sh.getRange(2, 1, last - 1, Math.max(head.length, sh.getLastColumn())).clearContent();
-  if (all.length) sh.getRange(2, 1, all.length, head.length).setNumberFormat('@').setValues(all.map(function (r) { return head.map(function (_, i) { return String(r[i] == null ? '' : r[i]); }); }));
+  if (lastRow >= 1 && lastCol >= 1) sh.getRange(1, 1, lastRow, lastCol).clearContent();
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#2a1f45').setFontColor('#ffffff');
+  if (all.length) sh.getRange(2, 1, all.length, head.length).setNumberFormat('@').setValues(all);
   return rows.length;
 }
 
