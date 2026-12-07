@@ -49,6 +49,7 @@ function listEvents() {
   values.forEach((r, i) => {
     const get = (k) => (col[k] ? r[col[k] - 1] : '');
     if (!get('イベント名') && !get('月') && !get('日付')) return;
+    if (/^(提携|一般)$/.test(get('区分'))) return; // 掲示板のイベントは NANA Support で管理する
     const e = { row: HEADER_ROW + 1 + i };
     FIELDS.concat(AUTO).forEach((k) => { e[k] = get(k); });
     out.push(e);
@@ -73,6 +74,9 @@ function saveEvent(input, row) {
       cell.setNumberFormat('@'); // 日付や時刻が勝手に変換されないよう文字として入れる
       cell.setValue(e[k] || '');
     });
+    // 掲示板の列（setup済みなら）：IDがなければ付ける（HPの個別リンク・気になるボタンに使う）、区分は「公式」
+    if (col['ID'] && !sh.getRange(row, col['ID']).getDisplayValue()) sh.getRange(row, col['ID']).setNumberFormat('@').setValue('e' + Utilities.getUuid().replace(/-/g, '').slice(0, 9));
+    if (col['区分'] && !sh.getRange(row, col['区分']).getDisplayValue()) sh.getRange(row, col['区分']).setValue('公式');
     SpreadsheetApp.flush();
     // HPの「お知らせ」にも載せる（ページでチェックが入っているときだけ）
     let news = '';
@@ -116,6 +120,7 @@ function deleteEvent(row) {
     const sh = sheet_(), col = headers_(sh);
     if (!row || row <= HEADER_ROW) throw new Error('行の指定が正しくありません');
     FIELDS.forEach((k) => sh.getRange(row, col[k]).setValue(''));
+    ['ID', '区分', '掲載', '気になる数', 'ピックアップ', '通報数'].forEach((k) => { if (col[k]) sh.getRange(row, col[k]).setValue(''); });
     return true;
   } catch (err) {
     throw new Error(friendly_(err));

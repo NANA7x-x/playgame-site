@@ -43,6 +43,8 @@ export function candidates({ news = [], events = [] }, now = Date.now()) {
   for (const e of events) {
     const name = e['イベント名'], open = ymd(e['募集開始']);
     if (!name || /未定/.test(name) || !open || open > today || open < from) continue;
+    // 掲示板（提携・一般）のイベントと、承認済みでない行は通知しない（PGの公式イベントだけ）
+    if (/^(提携|一般)$/.test(String(e['区分'] || '').trim()) || !['', '承認済み'].includes(String(e['掲載'] || '').trim())) continue;
     const when = e['日時'] || (ymd(e['日付']) ? ymd(e['日付']).replace(/-/g, '/') : '');
     out.push({ key: `open|${name}|${open}`, title: 'PLAY GAME｜募集開始', body: `「${name}」${when ? `（${when}）` : ''}の募集がはじまりました！`, url: `${SITE}#events` });
   }
