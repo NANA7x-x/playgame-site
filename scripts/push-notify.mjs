@@ -44,7 +44,7 @@ export function candidates({ news = [], events = [] }, now = Date.now()) {
     const name = e['イベント名'], open = ymd(e['募集開始']);
     if (!name || /未定/.test(name) || !open || open > today || open < from) continue;
     const when = e['日時'] || (ymd(e['日付']) ? ymd(e['日付']).replace(/-/g, '/') : '');
-    out.push({ key: `open|${name}|${open}`, title: 'PLAY GAME｜募集開始', body: `「${name}」${when ? `（${when}）` : ''}の募集がはじまりました！`, url: `${SITE}#events` });
+    out.push({ key: `open|${name}|${open}`, title: 'PLAY GAME｜募集開始', body: `「${name}」${when ? `（${when}）` : ''}の募集がはじまりました！`, url: /^[a-z0-9]{4,16}$/.test(e['ID'] || '') ? `${SITE}#e-${e['ID']}` : `${SITE}#events` });
   }
   return out;
 }

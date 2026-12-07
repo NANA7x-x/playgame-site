@@ -73,6 +73,15 @@ function saveEvent(input, row) {
       cell.setNumberFormat('@'); // 日付や時刻が勝手に変換されないよう文字として入れる
       cell.setValue(e[k] || '');
     });
+    // イベントID（シェア用URLと「気になる」の数に使う）。空のときだけ入れ、一度入ったら変えない
+    if (col['ID']) {
+      const idCell = sh.getRange(row, col['ID']);
+      if (!idCell.getDisplayValue()) {
+        const used = new Set(sh.getRange(HEADER_ROW + 1, col['ID'], Math.max(sh.getLastRow() - HEADER_ROW, 1), 1).getDisplayValues().map((r) => r[0]));
+        let id; do { id = newId_(); } while (used.has(id));
+        idCell.setNumberFormat('@').setValue(id);
+      }
+    }
     SpreadsheetApp.flush();
     // HPの「お知らせ」にも載せる（ページでチェックが入っているときだけ）
     let news = '';
@@ -116,6 +125,8 @@ function deleteEvent(row) {
     const sh = sheet_(), col = headers_(sh);
     if (!row || row <= HEADER_ROW) throw new Error('行の指定が正しくありません');
     FIELDS.forEach((k) => sh.getRange(row, col[k]).setValue(''));
+    // 空いた行に次のイベントが入っても、前のIDと「気になる」の数を引き継がないように消す
+    ['ID', '気になる'].forEach((k) => { if (col[k]) sh.getRange(row, col[k]).setValue(''); });
     return true;
   } catch (err) {
     throw new Error(friendly_(err));
@@ -162,6 +173,13 @@ function clean_(input) {
   }
   e['確定'] = e['確定'] === '済' ? '済' : '';
   return e;
+}
+
+function newId_() {
+  const a = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let s = '';
+  for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)];
+  return s;
 }
 
 function friendly_(err) {
