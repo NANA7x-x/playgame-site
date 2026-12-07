@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLAY GAME</title>
+<meta name="robots" content="noindex">
+<script>
+  // まだシェア用ページができていないイベント（/e/ID/）は、HPのそのイベントへ。それ以外はトップへ
+  (function () {
+    var root = "/playgame-site/";
+    var m = /\/e\/([a-z0-9]{4,16})\/?/.exec(location.pathname);
+    location.replace(root + (m ? "#e-" + m[1] : ""));
+  })();
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0814;color:#f3efff;font:16px system-ui,sans-serif}a{color:#2fd8ff}</style>
+</head>
+<body><p><a href="/playgame-site/">PLAY GAME 公式サイトへ ▶</a></p></body>
+</html>
