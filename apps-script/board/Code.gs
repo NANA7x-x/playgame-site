@@ -2,8 +2,9 @@
  * PG イベント掲示板の受け口（Google Apps Script）
  *
  * ・NANA Support から：提携イベントの行を「イベント」タブに書く／掲載の状態を変える／月ごとの数字を送る（合言葉が必要）
- * ・HP から：「気になる」の数・閲覧数・通報を数える（合言葉なし。数字は目安）
- * ・毎日1回、「数字」タブに今月の数字をまとめる。1時間ごとに、IDのない行にIDを付ける。
+ * ・HP から：閲覧数・通報を数える（合言葉なし。数字は目安）
+ * ・毎日1回、「数字」タブに今月の数字をまとめる。
+ * 「気になる」ボタンとイベントIDの自動付与は、別の Apps Script（apps-script/interest）が受け持つ。
  *
  * イベント登録ページ・参加記録とは別のプロジェクトにしてください。
  * ウェブアプリとして公開するときは「次のユーザーとして実行：自分」「アクセスできるユーザー：全員」。
@@ -16,23 +17,22 @@ const STATS_TAB = '数字';
 const REPORT_HIDE = 3;            // 提携・一般のイベントは、HPからの通報がこの数で自動で非表示
 const OPS_WEBHOOK = '';           // 任意：自動で非表示にしたときに知らせる、運営用チャンネルのWebhook URL
 // 掲示板で使う列。なければ setup() が見出しの右端に足す
-const BOARD_COLS = ['ID', '区分', '主催', '掲載', '場所', '終了時刻', '気になる数', 'ピックアップ', '通報数'];
+// （ID・気になる の列は apps-script/interest の setup で作る）
+const BOARD_COLS = ['ID', '区分', '主催', '掲載', '場所', '終了時刻', 'ピックアップ', '通報数'];
 // NANA Support が書いてよい列（これ以外は触らない）
 const WRITABLE = ['ID', '区分', '主催', '掲載', 'イベント名', '月', '日付', '日時', '開始時刻', '終了時刻', '場所', 'ゲーム', '詳細', '画像', '種類', '募集状況', '確定'];
 const STATS_HEAD = ['月', '掲載（公式）', '掲載（提携）', '掲載（一般）', 'ゲーム別', '気になるの合計', 'HPの訪問', 'Discordからの訪問', 'イベント詳細の表示',
   '提携サーバー数', '提携の登録', '提携の承認', '提携の却下', '通報で非表示', 'Discordへの配信数', '更新'];
 
-/** 最初に1回だけ ▶実行：列を足し、IDを付け、「数字」タブと自動実行（毎時・毎日）を作る */
+/** 最初に1回だけ ▶実行：列を足し、「数字」タブと自動実行（毎日）を作る */
 function setup() {
   const sh = sheet_();
   const head = headRow_(sh);
   BOARD_COLS.forEach(function (c) {
     if (head.indexOf(c) < 0) { sh.getRange(HEADER_ROW, sh.getLastColumn() + 1).setValue(c); head.push(c); }
   });
-  fillIds();
   statsSheet_();
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('fillIds').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('updateStats').timeBased().everyDays(1).atHour(5).create();
   updateStats();
 }
@@ -48,7 +48,6 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     // ---- HPから（合言葉なし）。同じ端末からの連打は CacheService で少しだけ抑える
-    if (body.action === 'interest') return out_(interest_(String(body.id || ''), Number(body.delta) < 0 ? -1 : 1));
     if (body.action === 'hit') return out_(hit_(String(body.kind || ''), String(body.src || '')));
     if (body.action === 'report') return out_(report_(String(body.id || '')));
     // ---- NANA Support から（合言葉が必要）
@@ -98,7 +97,7 @@ function emptyRow_(sh, c) {
 /** 掲示板のイベント（提携・一般）を ID で探して書き換える。なければ空いている行に足す */
 function upsert_(row) {
   const id = String(row['ID'] || '');
-  if (!/^[a-z][0-9a-z]{4,20}$/.test(id)) return { ok: false, error: 'ID が正しくありません' };
+  if (!/^[a-z0-9]{4,16}$/.test(id)) return { ok: false, error: 'ID が正しくありません' };
   if (!/^(提携|一般)$/.test(String(row['区分'] || ''))) return { ok: false, error: '区分は 提携 か 一般 だけ書けます' };
   const sh = sheet_(), c = col_(sh);
   let r = rowOf_(sh, c, id);
@@ -113,22 +112,6 @@ function upsert_(row) {
   return { ok: true, row: r };
 }
 
-/** IDのない行（公式のイベント）に ID を付ける。HPの個別リンク・気になるボタンに使う */
-function fillIds() {
-  const sh = sheet_(), c = col_(sh);
-  const last = sh.getLastRow();
-  if (last <= HEADER_ROW) return;
-  const n = last - HEADER_ROW;
-  const names = sh.getRange(HEADER_ROW + 1, c['イベント名'], n, 1).getDisplayValues();
-  const range = sh.getRange(HEADER_ROW + 1, c['ID'], n, 1);
-  const ids = range.getDisplayValues();
-  let changed = false;
-  for (let i = 0; i < n; i++) {
-    if (names[i][0] && !ids[i][0]) { ids[i][0] = 'e' + Utilities.getUuid().replace(/-/g, '').slice(0, 9); changed = true; }
-  }
-  if (changed) { range.setNumberFormat('@'); range.setValues(ids); }
-}
-
 // ---------- HPから ----------
 /** 同じ種類の操作を、1分に max 回まで（HPのボタン連打・いたずら対策。数字は目安） */
 function limited_(key, max) {
@@ -137,15 +120,6 @@ function limited_(key, max) {
   if (n >= max) return true;
   cache.put(key, String(n + 1), 60);
   return false;
-}
-function interest_(id, delta) {
-  if (limited_('interest:' + id, 60)) return { ok: false, error: 'busy' };
-  const sh = sheet_(), c = col_(sh), r = rowOf_(sh, c, id);
-  if (!r) return { ok: false, error: 'not found' };
-  const cell = sh.getRange(r, c['気になる数']);
-  const n = Math.max(0, (Number(cell.getValue()) || 0) + delta);
-  cell.setValue(n);
-  return { ok: true, count: n };
 }
 function report_(id) {
   if (limited_('report:' + id, 10)) return { ok: false, error: 'busy' };
@@ -231,7 +205,7 @@ function updateStats() {
     const kind = /^(提携|一般)$/.test(get(r, '区分')) ? get(r, '区分') : '公式';
     count[kind]++;
     get(r, 'ゲーム').split(/\s*[／\/、,]\s*/).filter(String).forEach(function (g) { games[g] = (games[g] || 0) + 1; });
-    interest += Number(get(r, '気になる数')) || 0;
+    interest += Number(get(r, '気になる')) || 0;
   });
   setStats_(month, {
     '掲載（公式）': count['公式'], '掲載（提携）': count['提携'], '掲載（一般）': count['一般'],

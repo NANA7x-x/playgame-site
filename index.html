@@ -448,6 +448,21 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
 .dmain{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;min-width:0}
 .dhead{padding:clamp(14px,1.6vw,20px) clamp(16px,2vw,24px)}
 #detail.page{padding-top:clamp(14px,2vw,24px)}
+.dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 14px}
+.likeb{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:10px;border:2px solid var(--pink);background:var(--panel2);color:var(--ink);font:16px "DotGothic16",monospace;cursor:pointer;box-shadow:4px 4px 0 #000;transition:transform .1s}
+.likeb:hover{transform:translate(-1px,-1px)}
+.likeb .hrt{color:var(--pink);font-size:20px;line-height:1}
+.likeb b{font-weight:400;color:var(--pink);min-width:1ch}
+.likeb.on{background:var(--pink);color:#fff}.likeb.on .hrt,.likeb.on b{color:#fff}
+.likeb.on .hrt{animation:hrt .35s ease-out}
+@keyframes hrt{40%{transform:scale(1.45)}}
+.shr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.shr .lb{font-size:13px;color:var(--muted)}
+.shr a.tbtn{display:inline-flex;align-items:center;text-decoration:none}
+.nudge{flex:1 1 100%;margin:0;font-size:14px;color:var(--muted)}
+.lkc{display:inline-block;font:13px "DotGothic16",monospace;color:var(--pink);white-space:nowrap}
+.lkc.big{font-size:16px}
+html[data-theme=light] .likeb{box-shadow:4px 4px 0 #21183a18}
 #detail .back{margin-bottom:10px;min-height:38px}
 .dgrid .spec{grid-template-columns:5em minmax(0,1fr);gap:8px 12px}
 .dgrid .spec dd{font-weight:600;font-size:15px}
@@ -468,15 +483,11 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
 #appDlg ol{margin:0 0 12px;padding-left:1.4em;line-height:1.8;font-size:14px}
 #appDlg .row{display:flex;justify-content:flex-end}
 @supports(padding:env(safe-area-inset-top)){body{padding-bottom:env(safe-area-inset-bottom)}}
-/* ---- 掲示板：公式・提携・一般の見分け／気になる・シェア／ピックアップ ---- */
+/* ---- 掲示板：公式・提携・一般の見分け／ピックアップ ---- */
 .pgp{display:inline-block;font:12px/1.5 "DotGothic16",monospace;color:#fff;background:linear-gradient(90deg,var(--pink),var(--violet));border-radius:6px;padding:0 8px;margin-right:6px;white-space:nowrap;letter-spacing:.04em;vertical-align:middle}
 .ptn{display:inline-block;font:12px/1.4 "DotGothic16",monospace;color:var(--mint);border:2px solid var(--mint);border-radius:6px;padding:0 7px;margin-right:6px;white-space:nowrap;vertical-align:middle}
 .host{display:inline-block;font-size:12px;color:var(--muted);margin-right:6px;vertical-align:middle}
 .evr.isboard{border-style:dashed}
-.dact{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px}
-.dact .tbtn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;min-height:44px}
-.ibtn[aria-pressed=true]{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 22%,var(--panel2))}
-.ibtn b{font-family:"DotGothic16",monospace}
 .bnote{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:12px 0}
 .bnote a{color:var(--cyan)}
 .pickup{margin-top:22px}
@@ -486,7 +497,6 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
 .pk img{width:calc(100% + 24px);margin:-12px -12px 4px;aspect-ratio:16/9;object-fit:cover;display:block}
 .pk .pkn{font-weight:700;font-size:16px}
 .pk .pkd{font-size:13px;color:var(--muted)}
-.copied{font-size:13px;color:var(--mint)}
 </style>
 </head>
 <body>
@@ -706,11 +716,12 @@ const loadSheet = async () => {
   if (ev && ev.length) window.SITE.events = ev.filter(listed).map((r) => {
     const d = ymd(r["日付"]);
     const board = /^(提携|一般)$/.test(String(r["区分"] || "").trim()) ? r["区分"].trim() : "公式";
-    return { id: /^[0-9A-Za-z_-]{3,40}$/.test(r["ID"] || "") ? r["ID"] : undefined, board, host: r["主催"] || "", place: r["場所"] || "", start: r["開始時刻"] || "", end: r["終了時刻"] || "",
-      interest: Number(r["気になる数"]) || 0, pickup: !!String(r["ピックアップ"] || "").trim() && !/^(false|0|×|いいえ)$/i.test(String(r["ピックアップ"]).trim()), month: ym(r["月"]) || (d ? d.slice(0, 7) : ""), d, date: r["日時"] || (d ? d.replace(/-/g, "/") : "日程調整中"),
+    return { board, host: r["主催"] || "", place: r["場所"] || "", start: r["開始時刻"] || "", end: r["終了時刻"] || "",
+      pickup: !!String(r["ピックアップ"] || "").trim() && !/^(false|0|×|いいえ)$/i.test(String(r["ピックアップ"]).trim()), month: ym(r["月"]) || (d ? d.slice(0, 7) : ""), d, date: r["日時"] || (d ? d.replace(/-/g, "/") : "日程調整中"),
       type: r["種類"] || "メイン", game: r["ゲーム"], name: r["イベント名"] || "イベント名未定", detail: r["詳細"] || "未定",
       confirmed: /^(済|確定|確定済み|○|◯|TRUE|true|yes|1)$/.test(r["確定"] || "") || /^確定済/.test(r["予定確定日"] || ""), fixOn: r["予定確定日"] || "", status: r["募集状況"] || "調整中", period: r["募集期間"], open: r["募集開始"] || "", close: r["募集締切"] || "", capacity: r["定員"], conditions: lines(r["応募条件"]), apply: r["参加方法"], staffRoles: r["運営の役割"] || "", staffOpen: r["運営募集開始"] || "", staffClose: r["運営募集締切"] || "",
-      rules: lines(r["ルール"]), note: r["備考"], kind: r["形式"] || "", who: r["対象"] || "", image: /^https:\/\/\S+$/.test(r["画像"] || "") ? r["画像"] : "", links: r["リンクURL"] ? [{ label: r["リンク名"] || "くわしく", url: r["リンクURL"] }] : [] };
+      rules: lines(r["ルール"]), note: r["備考"], kind: r["形式"] || "", who: r["対象"] || "", image: /^https:\/\/\S+$/.test(r["画像"] || "") ? r["画像"] : "", links: r["リンクURL"] ? [{ label: r["リンク名"] || "くわしく", url: r["リンクURL"] }] : [],
+      uid: /^[a-z0-9]{4,16}$/.test(r["ID"] || "") ? r["ID"] : "", likes: parseInt(r["気になる"], 10) || 0 };
   }).filter((e) => e.month);
   if (nw) window.SITE.news = nw.map((r) => ({ date: r["日付"], tag: r["タグ"], title: r["タイトル"], url: r["URL"] })).filter((n) => n.title);
   if (ar) window.SITE.archive = ar.map((r) => ({ name: r["イベント名"], date: r["日付"], game: r["ゲーム"],
@@ -720,11 +731,6 @@ const loadSheet = async () => {
 };
 const run = () => {
 const SITE = window.SITE;
-{
-  const BOARD0 = (SITE.board && SITE.board.endpoint) || "";
-  let first = true; try { first = !sessionStorage.getItem("pg-visit"); sessionStorage.setItem("pg-visit", "1"); } catch (err) {}
-  if (BOARD0 && first) { const src = new URLSearchParams(location.search).get("from") === "discord" ? "discord" : ""; try { fetch(BOARD0, { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "hit", kind: "visit", src }) }).catch(() => {}); } catch (err) {} }
-}
 const LITE = matchMedia("(pointer: coarse)").matches || innerWidth < 820;
 if (LITE) document.documentElement.classList.add("lite");
 const $ = (s) => document.querySelector(s);
@@ -744,8 +750,9 @@ $("#aboutBtns").innerHTML = btn(L.discord, "") + btn(L.x, "alt");
 const GC = { "VALORANT": "var(--pink)", "OW": "var(--cyan)", "Apex": "var(--mint)", "Minecraft": "#7dff6a" };
 const today = new Date();
 const EV = SITE.events;
-EV.forEach((e) => { e.board = e.board || "公式"; e.interest = e.interest || 0; });
-EV.forEach((e, i) => { e.id = e.id || `ev-${e.month}-${i}`; });
+EV.forEach((e) => { e.board = e.board || "公式"; });
+EV.forEach((e, i) => { e.legacy = `ev-${e.month}-${i}`; e.id = e.uid ? `e-${e.uid}` : e.id || e.legacy; });
+const findEv = (id) => EV.find((e) => e.id === id) || EV.find((e) => e.legacy === id);
 // ゲームは「A／B／C」のように複数書ける。先頭のゲームを色に使う
 EV.forEach((e) => { e.games = String(e.game || "").split(/\s*[／/、,]\s*/).map((g) => g.trim()).filter(Boolean); e.game = e.games[0] || ""; });
 const gameChips = (e, max = 3) => e.games.slice(0, max).map((g) => `<span class="gm">${esc(g)}</span>`).join("") + (e.games.length > max ? `<span class="gm more">ほか${e.games.length - max}</span>` : "");
@@ -806,6 +813,68 @@ const nameHtml = (n) => { const m = /^(.*?)\s*([〜～~].*[〜～~])\s*$/.exec(n
 const boardChips = (e) => e.board === "提携" ? `<span class="ptn">提携</span>${e.host ? `<span class="host">主催：${esc(e.host)}</span>` : ""}`
   : e.board === "一般" ? (e.host ? `<span class="host">主催：${esc(e.host)}</span>` : "") : '<span class="pgp">PLAYGAME PRESENTS</span>';
 const kindChips = (e) => boardChips(e) + (e.kind ? `<span class="kd">${esc(e.kind)}</span>` : "") + (e.who && e.who !== "誰でも" ? `<span class="who">${esc(e.who)}</span>` : "");
+/* ---------- 掲示板用 Apps Script（閲覧数・通報。数字は目安） ---------- */
+const BOARD = (SITE.board && SITE.board.endpoint) || "";
+const send = (body) => { if (!BOARD) return; try { fetch(BOARD, { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (x) {} };
+const once = (k) => { try { if (sessionStorage.getItem(k)) return false; sessionStorage.setItem(k, "1"); } catch (x) {} return true; };
+if (once("pg-visit")) send({ action: "hit", kind: "visit", src: new URLSearchParams(location.search).get("from") === "discord" ? "discord" : "" });
+/* ---------- 気になる・シェア ---------- */
+const BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
+const LIKE_URL = (SITE.interest && SITE.interest.url) || "";
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (x) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) {} } };
+const cid = (() => { let c = store.get("pg-cid", ""); if (!c) { c = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); store.set("pg-cid", c); } return c; })();
+const likes = store.get("pg-like", {});
+const liked = (e) => !!(likes[e.uid] && likes[e.uid].on);
+/* シートの数は反映まで少しかかるので、押してから15分は押したときに返ってきた数を出す */
+const likeCount = (e) => { const l = likes[e.uid]; const n = l && Date.now() - l.t < 15 * 60000 ? l.n : e.likes; return Math.max(n || 0, liked(e) ? 1 : 0); };
+const shareUrl = (e) => e.uid ? `${BASE}e/${e.uid}/` : `${BASE}#${e.id}`;
+const shareText = (e) => `${e.name}\n${e.date}${e.games.length ? "（" + e.games.join("／") + "）" : ""}`;
+const say = (t) => { const el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.classList.remove("hide"); clearTimeout(say.t); say.t = setTimeout(() => el.classList.add("hide"), 2600); };
+const copy = async (t) => {
+  try { await navigator.clipboard.writeText(t); return true; } catch (x) {
+    const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (y) {} a.remove(); return ok;
+  }
+};
+const actHtml = (e) => {
+  const canLike = LIKE_URL && e.uid && !e.ended;
+  const n = likeCount(e);
+  return `<div class="dact st">
+    ${canLike ? `<button type="button" class="likeb${liked(e) ? " on" : ""}" id="likeBtn" aria-pressed="${liked(e)}"><span class="hrt" aria-hidden="true">${liked(e) ? "♥" : "♡"}</span>気になる<b id="likeN">${n || ""}</b></button>` : n ? `<span class="lkc big">♥ 気になる ${n}</span>` : ""}
+    <span class="shr"><span class="lb">シェア</span>
+      ${navigator.share ? `<button type="button" class="tbtn" id="shNative">📤 送る・共有</button>` : ""}
+      <a class="tbtn" id="shX" href="https://x.com/intent/post?text=${encodeURIComponent(shareText(e))}&url=${encodeURIComponent(shareUrl(e))}" target="_blank" rel="noopener">𝕏 ポスト</a>
+      <button type="button" class="tbtn" id="shCopy">🔗 リンクをコピー</button></span>
+    <p class="nudge" id="likeNudge" hidden>${/募集前|調整中/.test(e.status || "調整中") ? "募集がはじまったら通知で知らせる？" : "新しいイベントやお知らせも通知で受け取る？"} <button type="button" class="tbtn" id="nudgeBtn">🔔 通知を受け取る</button></p>
+  </div>`;
+};
+const bindAct = (e) => {
+  const $$ = (id) => document.getElementById(id);
+  if ($$("shNative")) $$("shNative").addEventListener("click", () => navigator.share({ title: e.name, text: shareText(e), url: shareUrl(e) }).catch(() => {}));
+  $$("shCopy").addEventListener("click", async () => say(await copy(shareUrl(e)) ? "リンクをコピーしました。DiscordやDMに貼ってね" : "コピーできませんでした"));
+  const b = $$("likeBtn");
+  if (!b) return;
+  let busyL = false;
+  b.addEventListener("click", async () => {
+    if (busyL) return; busyL = true;
+    const on = !liked(e), before = likeCount(e);
+    const draw = (n) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.querySelector(".hrt").textContent = on ? "♥" : "♡"; $$("likeN").textContent = n || ""; };
+    likes[e.uid] = { on, n: Math.max(0, before + (on ? 1 : -1)), t: Date.now() }; store.set("pg-like", likes); draw(likes[e.uid].n);
+    if (on) { const nb = $$("notiBtn"); if (nb && !nb.hidden) $$("likeNudge").hidden = false; }
+    try {
+      const r = await fetch(LIKE_URL, { method: "POST", body: JSON.stringify({ id: e.uid, cid, on }) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error);
+      likes[e.uid] = { on, n: j.count, t: Date.now() }; store.set("pg-like", likes); draw(j.count);
+    } catch (x) {
+      likes[e.uid] = { on: !on, n: before, t: Date.now() }; store.set("pg-like", likes);
+      b.classList.toggle("on", !on); b.setAttribute("aria-pressed", !on); b.querySelector(".hrt").textContent = !on ? "♥" : "♡"; $$("likeN").textContent = before || "";
+      $$("likeNudge").hidden = true; say("送れませんでした。時間をおいてもう一度押してね");
+    }
+    busyL = false;
+  });
+  $$("nudgeBtn").addEventListener("click", () => { const nb = $$("notiBtn"); if (nb) nb.click(); $$("likeNudge").hidden = true; });
+};
 const renderMonths = () => {
 // 日付順（日付のないイベントはその月の最後）
 const SHOWN = EV.filter(match).slice().sort((a, b) => a.month !== b.month ? (a.month < b.month ? -1 : 1) : (a.d || "9999") < (b.d || "9999") ? -1 : (a.d || "9999") > (b.d || "9999") ? 1 : 0);
@@ -825,7 +894,7 @@ const monthHtml = (m) => {
           <div class="nm"><span class="lb">名前</span>${e.board === "公式" ? `<span class="tg ${e.type === "メイン" ? "main" : ""}">${esc(e.type)}</span>` : ""}${gameChips(e)}${kindChips(e)}${tentChip(e)}${e === nextEv ? '<span class="nx">NEXT</span>' : ""}<p class="ttl">${esc(e.name)}</p></div>
           <div class="dtl"><span class="lb">詳細</span><p>${lines2br(e.detail)}</p></div>
           ${e.note ? `<div class="rmk"><span class="lb">備考</span><p>${lines2br(e.note)}</p></div>` : ""}
-          <div class="more">${e.board === "公式" ? stChip(e.status) : ""}<span class="go">詳細を見る ▶</span></div>
+          <div class="more">${e.board === "公式" ? stChip(e.status) : ""}${likeCount(e) ? `<span class="lkc" aria-label="気になる ${likeCount(e)}人">♥ ${likeCount(e)}</span>` : ""}<span class="go">詳細を見る ▶</span></div>
         </div>
       </a>`).join("")}</div>
   </details>`;
@@ -881,35 +950,6 @@ setThemeBtn();
 $("#openAll").addEventListener("click", () => mons().forEach((d) => d.open = true));
 $("#closeAll").addEventListener("click", () => mons().forEach((d) => d.open = false));
 $("#openNext").addEventListener("click", () => mons().forEach((d) => d.open = d.dataset.m === nextMonth));
-/* ---------- 気になる・シェア・数字（掲示板の Apps Script に送る。数字は目安） ---------- */
-const BOARD = (SITE.board && SITE.board.endpoint) || "";
-const send = (body) => { if (!BOARD) return; try { fetch(BOARD, { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (err) {} };
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (err) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (err) {} } };
-const once = (k) => { try { if (sessionStorage.getItem(k)) return false; sessionStorage.setItem(k, "1"); } catch (err) {} return true; };
-const liked = new Set(store.get("pg-interest", []));
-const likedAtLoad = new Set(liked);
-const pageUrl = (e) => location.origin + location.pathname + "#" + e.id;
-const shareText = (e) => [`【${e.name}】`, `📅 ${e.date}${e.start && !/\d:\d\d/.test(e.date) ? " " + e.start + "〜" : ""}`, e.games.length ? `🎮 ${e.games.join("／")}` : "", "", pageUrl(e), "#PLAYGAME" + (e.game ? " #" + e.game.replace(/[\s・:：!！]/g, "") : "")].filter((x, i) => x !== "" || i === 3).join("\n");
-const renderActions = (e) => {
-  const box = $("#dact"); if (!box) return;
-  const on = liked.has(e.id);
-  const n = Math.max(0, e.interest + (on && !likedAtLoad.has(e.id) ? 1 : 0) - (!on && likedAtLoad.has(e.id) ? 1 : 0));
-  box.innerHTML = `<button type="button" class="tbtn ibtn" id="likeBtn" aria-pressed="${on}">${on ? "★" : "☆"} 気になる${n ? ` <b>${n}</b>` : ""}</button>
-    <a class="tbtn" href="https://x.com/intent/post?text=${encodeURIComponent(shareText(e))}" target="_blank" rel="noopener">𝕏 でシェア</a>
-    <button type="button" class="tbtn" id="copyBtn">🔗 リンクをコピー</button><span class="copied" id="copied" role="status"></span>`;
-  $("#likeBtn").addEventListener("click", () => {
-    const now = !liked.has(e.id);
-    if (now) liked.add(e.id); else liked.delete(e.id);
-    store.set("pg-interest", [...liked]);
-    send({ action: "interest", id: e.id, delta: now ? 1 : -1 });
-    renderActions(e);
-  });
-  $("#copyBtn").addEventListener("click", async () => {
-    const text = `${e.name}（${e.date}）\n${pageUrl(e)}`;
-    try { await navigator.clipboard.writeText(text); $("#copied").textContent = "コピーしました！DiscordやDMに貼れます"; }
-    catch (err) { prompt("このリンクをコピーしてください", pageUrl(e)); }
-  });
-};
 const renderDetail = (e) => {
   const i = EV.indexOf(e), prev = EV[i - 1], next = EV[i + 1];
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
@@ -920,9 +960,9 @@ const renderDetail = (e) => {
       <div class="dtags">${e.board === "公式" ? `<span class="tg ${e.type === "メイン" ? "main" : ""}">${esc(e.type)}</span>` : ""}${gameChips(e)}${kindChips(e)}${tentChip(e)}${e === nextEv ? '<span class="nx">NEXT</span>' : ""}<a class="back dback" href="#events">◀ イベント一覧へ</a></div>
       <div class="dmain"><h2 class="dname">${nameHtml(e.name)}</h2>
       <p class="ddate">${esc(e.date)}</p></div>
-      <div class="dact" id="dact"></div>
       ${e.board === "公式" ? `<div class="dstat"><span class="lb">募集状況</span>${stChip(e.status || "調整中")}</div>` : ""}
     </div>
+    ${actHtml(e)}
     <div class="dgrid">
       <div class="card st c-ov" style="animation-delay:.06s"><h3>イベント概要</h3><dl class="spec">
         ${e.board !== "公式" ? row("主催", esc(e.host || "—") + (e.board === "提携" ? ' <span class="ptn">提携サーバー</span>' : "")) : ""}${row("場所", esc(e.place))}${e.board !== "公式" && e.start ? row("時間", esc(e.start + (e.end ? "〜" + e.end : "〜"))) : ""}
@@ -934,8 +974,18 @@ const renderDetail = (e) => {
       ${e.conditions && e.conditions.length ? `<div class="card st c-cd" style="animation-delay:.18s"><h3>応募条件</h3>${list(e.conditions)}</div>` : ""}${e.rules && e.rules.length ? `<div class="card st c-rl" style="animation-delay:.22s"><h3>ルール</h3>${list(e.rules)}</div>` : ""}
       ${(e.links || []).some((l) => l.url) ? `<div class="dlinks st">${(e.links || []).filter((l) => l.url).map((l) => `<a class="btn"${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>` : ""}
     </div>
-    ${e.board !== "公式" ? `<p class="bnote st">このイベントは${e.board === "提携" ? "PGと提携しているサーバー" : "一般の方"}の主催です（PG主催ではありません）。参加方法やお問い合わせは主催者へどうぞ。掲載：PLAY GAME イベント情報　<a href="#" id="reportBtn">🚩 問題を報告する</a></p>` : ""}
+    ${e.board !== "公式" ? `<p class="bnote st">このイベントは${e.board === "提携" ? "PGと提携しているサーバー" : "一般の方"}の主催です（PG主催ではありません）。参加方法やお問い合わせは主催者へどうぞ。掲載：PLAY GAME イベント情報${BOARD && e.uid ? '　<a href="#" id="reportBtn">🚩 問題を報告する</a>' : ""}</p>` : ""}
     <div class="dnav st">${prev ? `<a class="tbtn" href="#${prev.id}">◀ ${esc(prev.name)}</a>` : "<span></span>"}${next ? `<a class="tbtn" href="#${next.id}">${esc(next.name)} ▶</a>` : ""}</div>`;
+  bindAct(e);
+  const rb = document.getElementById("reportBtn");
+  if (rb) rb.addEventListener("click", (x) => {
+    x.preventDefault();
+    const done = store.get("pg-reported", []);
+    if (done.includes(e.uid)) { rb.textContent = "報告済みです。ありがとうございます"; return; }
+    if (!confirm("このイベントの内容に問題があるとPG運営に報告しますか？\n（まちがい・危ない内容・PG主催と誤解させる内容など）")) return;
+    send({ action: "report", id: e.uid }); store.set("pg-reported", [...done, e.uid]); rb.textContent = "報告しました。ありがとうございます";
+  });
+  if (once("pg-view:" + e.id)) send({ action: "hit", kind: "view" });
 };
 /* 今月のピックアップ：シートの「ピックアップ」列に印のある、今月開催でまだ終わっていないイベント */
 const picks = EV.filter((e) => e.pickup && !e.ended && e.month === monthStr).sort((a, b) => (a.d || "9999") < (b.d || "9999") ? -1 : 1).slice(0, 6);
@@ -998,19 +1048,8 @@ const buildWipe = () => {
 buildWipe(); addEventListener("resize", buildWipe);
 let cur = null, busy = false;
 const setPage = (id) => {
-  const ev = EV.find((e) => e.id === id);
-  if (ev) {
-    renderDetail(ev); renderActions(ev);
-    const rb = $("#reportBtn");
-    if (rb) rb.addEventListener("click", (x) => {
-      x.preventDefault();
-      const done = store.get("pg-reported", []);
-      if (done.includes(ev.id)) { rb.textContent = "報告済みです。ありがとうございます"; return; }
-      if (!confirm("このイベントの内容に問題があるとPG運営に報告しますか？\n（まちがい・危ない内容・PG主催と誤解させる内容など）")) return;
-      send({ action: "report", id: ev.id }); store.set("pg-reported", [...done, ev.id]); rb.textContent = "報告しました。ありがとうございます";
-    });
-    if (once("pg-view:" + ev.id)) send({ action: "hit", kind: "view" });
-  }
+  const ev = findEv(id);
+  if (ev) renderDetail(ev);
   const pid = ev ? "detail" : id, navId = ev ? "events" : id;
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("cur", p.id === pid));
   document.querySelectorAll("#nav a").forEach((a) => { if (a.getAttribute("href") === "#" + navId) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -1018,7 +1057,7 @@ const setPage = (id) => {
   const hudEl = document.getElementById("hud"); if (hudEl) hudEl.hidden = id !== "about" || LITE;
   if (id !== "about") { const tt = document.getElementById("toast"); if (tt) tt.classList.add("hide"); }
 };
-const valid = (id) => PAGES.includes(id) || EV.some((e) => e.id === id);
+const valid = (id) => PAGES.includes(id) || !!findEv(id);
 const go = (id, anim = true) => {
   if (!valid(id)) id = "about";
   if (id === cur || busy) return;

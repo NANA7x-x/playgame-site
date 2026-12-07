@@ -18,10 +18,9 @@ GitHub Pages で公開している PLAY GAME（PG）の公式サイトです。
 「イベント」タブには、PGの公式イベントのほかに、提携サーバーのイベント（NANA Support の承認を通ったもの）も並びます。
 
 - 「区分」列：公式／提携／一般（空は公式）。HPでは公式に「PLAYGAME PRESENTS」、提携に「提携」バッジと主催名が付き、「主催」で絞り込めます
-- 「掲載」列：**空か「承認済み」の行だけHPに出ます**（承認待ち・却下・非表示は出ません）
+- 「掲載」列：**空か「承認済み」の行だけHPに出ます**（承認待ち・却下・非表示は出ません。シェア用ページも作りません）
 - 「ピックアップ」列に印（✓など）を入れた今月のイベントは、トップの「◯月のピックアップ」に出ます
-- イベント詳細には「☆ 気になる」「𝕏 でシェア」「🔗 リンクをコピー」ボタンがあります。個別のリンクは `…/playgame-site/#ID`
-- 「気になる」の数・閲覧数・通報は、掲示板用 Apps Script（`apps-script/board`）に送ります。URLを `data.js` の `board.endpoint` に入れるまでは送りません
+- 閲覧数・通報は掲示板用 Apps Script（`apps-script/board`）に送ります。URLを `data.js` の `board.endpoint` に入れるまでは送りません
 - プッシュ通知・Discordの告知は公式のイベントだけです
 
 ## プッシュ通知（自動）
@@ -36,3 +35,13 @@ GitHub Pages で公開している PLAY GAME（PG）の公式サイトです。
 - はじめに1回だけ：GitHub のこのリポジトリ → Settings → Secrets and variables → Actions → **New repository secret** で、名前 `ONESIGNAL_REST_API_KEY`、値に OneSignal の「Settings → Keys & IDs」の REST API Key を入れる
 - 送った通知は `data/push-sent.json` に記録され、同じ通知は二度送りません。最初の1回は、今あるお知らせを記録するだけで送りません
 - すぐ確認したいときは Actions タブ →「HPのプッシュ通知を自動で送る」→ Run workflow
+
+## 気になる・シェア
+
+イベント詳細ページに「♡ 気になる」ボタンとシェアボタン（スマホの共有・X・リンクをコピー）があります。
+
+- 「気になる」の数はシートの「イベント」の **気になる** 列に入ります。使い始めるには [apps-script/interest](apps-script/interest/README.md) の準備（1回だけ）をして、`data.js` の `interest.url` にURLを入れます
+- シェアするURLは `https://nana7x-x.github.io/playgame-site/e/ID/` です。XやDiscordに貼るとイベント名・日時・画像のカードが出て、開くとHPのそのイベントに移動します
+- このページ（`e/` フォルダ）は、プッシュ通知と同じ1日3回の自動実行でシートから作り直されます。すぐ作りたいときは Actions タブ →「HPのプッシュ通知を自動で送る」→ Run workflow
+- ページができる前のイベントのURLも、開けばHPのそのイベントに移動します（カードはサイト共通のものになります）
+- シートの **ID** 列はイベントごとの変わらない番号です。一度入ったIDは書きかえないでください

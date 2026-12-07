@@ -33,6 +33,10 @@ const jstDay = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 /** シートの行から「送る候補」を作る。key は二度送らないための目印。 */
+/** 「区分」が提携・一般でなく、「掲載」が空か承認済みの行（PGの公式イベント） */
+export const isOfficial = (e) => !/^(提携|一般)$/.test(String(e['区分'] || '').trim()) && ['', '承認済み'].includes(String(e['掲載'] || '').trim());
+/** HPに載ってよい行（掲載が空か承認済み） */
+export const isListed = (e) => ['', '承認済み'].includes(String(e['掲載'] || '').trim());
 export function candidates({ news = [], events = [] }, now = Date.now()) {
   const out = [];
   for (const n of news) {
@@ -44,9 +48,9 @@ export function candidates({ news = [], events = [] }, now = Date.now()) {
     const name = e['イベント名'], open = ymd(e['募集開始']);
     if (!name || /未定/.test(name) || !open || open > today || open < from) continue;
     // 掲示板（提携・一般）のイベントと、承認済みでない行は通知しない（PGの公式イベントだけ）
-    if (/^(提携|一般)$/.test(String(e['区分'] || '').trim()) || !['', '承認済み'].includes(String(e['掲載'] || '').trim())) continue;
+    if (!isOfficial(e)) continue;
     const when = e['日時'] || (ymd(e['日付']) ? ymd(e['日付']).replace(/-/g, '/') : '');
-    out.push({ key: `open|${name}|${open}`, title: 'PLAY GAME｜募集開始', body: `「${name}」${when ? `（${when}）` : ''}の募集がはじまりました！`, url: `${SITE}#events` });
+    out.push({ key: `open|${name}|${open}`, title: 'PLAY GAME｜募集開始', body: `「${name}」${when ? `（${when}）` : ''}の募集がはじまりました！`, url: /^[a-z0-9]{4,16}$/.test(e['ID'] || '') ? `${SITE}#e-${e['ID']}` : `${SITE}#events` });
   }
   return out;
 }
