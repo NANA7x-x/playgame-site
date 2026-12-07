@@ -448,6 +448,21 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
 .dmain{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;min-width:0}
 .dhead{padding:clamp(14px,1.6vw,20px) clamp(16px,2vw,24px)}
 #detail.page{padding-top:clamp(14px,2vw,24px)}
+.dact{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 14px}
+.likeb{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:10px;border:2px solid var(--pink);background:var(--panel2);color:var(--ink);font:16px "DotGothic16",monospace;cursor:pointer;box-shadow:4px 4px 0 #000;transition:transform .1s}
+.likeb:hover{transform:translate(-1px,-1px)}
+.likeb .hrt{color:var(--pink);font-size:20px;line-height:1}
+.likeb b{font-weight:400;color:var(--pink);min-width:1ch}
+.likeb.on{background:var(--pink);color:#fff}.likeb.on .hrt,.likeb.on b{color:#fff}
+.likeb.on .hrt{animation:hrt .35s ease-out}
+@keyframes hrt{40%{transform:scale(1.45)}}
+.shr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.shr .lb{font-size:13px;color:var(--muted)}
+.shr a.tbtn{display:inline-flex;align-items:center;text-decoration:none}
+.nudge{flex:1 1 100%;margin:0;font-size:14px;color:var(--muted)}
+.lkc{display:inline-block;font:13px "DotGothic16",monospace;color:var(--pink);white-space:nowrap}
+.lkc.big{font-size:16px}
+html[data-theme=light] .likeb{box-shadow:4px 4px 0 #21183a18}
 #detail .back{margin-bottom:10px;min-height:38px}
 .dgrid .spec{grid-template-columns:5em minmax(0,1fr);gap:8px 12px}
 .dgrid .spec dd{font-weight:600;font-size:15px}
@@ -468,6 +483,20 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
 #appDlg ol{margin:0 0 12px;padding-left:1.4em;line-height:1.8;font-size:14px}
 #appDlg .row{display:flex;justify-content:flex-end}
 @supports(padding:env(safe-area-inset-top)){body{padding-bottom:env(safe-area-inset-bottom)}}
+/* ---- 掲示板：公式・提携・一般の見分け／ピックアップ ---- */
+.pgp{display:inline-block;font:12px/1.5 "DotGothic16",monospace;color:#fff;background:linear-gradient(90deg,var(--pink),var(--violet));border-radius:6px;padding:0 8px;margin-right:6px;white-space:nowrap;letter-spacing:.04em;vertical-align:middle}
+.ptn{display:inline-block;font:12px/1.4 "DotGothic16",monospace;color:var(--mint);border:2px solid var(--mint);border-radius:6px;padding:0 7px;margin-right:6px;white-space:nowrap;vertical-align:middle}
+.host{display:inline-block;font-size:12px;color:var(--muted);margin-right:6px;vertical-align:middle}
+.evr.isboard{border-style:dashed}
+.bnote{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:12px 0}
+.bnote a{color:var(--cyan)}
+.pickup{margin-top:22px}
+.pickup h3{margin:0 0 10px;font-size:16px}
+.pkl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pk{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--panel2);border:2px solid var(--c,var(--violet));border-radius:12px;padding:12px;overflow:hidden}
+.pk img{width:calc(100% + 24px);margin:-12px -12px 4px;aspect-ratio:16/9;object-fit:cover;display:block}
+.pk .pkn{font-weight:700;font-size:16px}
+.pk .pkd{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -537,6 +566,7 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
         <label class="sbox gpick"><span class="lb">ゲーム</span><select id="gpick" aria-label="ゲームを選んでイベントを見る"></select></label>
         <div class="row" id="aboutBtns"></div>
         <div class="nextbox" id="nextbox"></div>
+        <div class="pickup" id="pickup" hidden></div>
       </div>
     </div>
     <div class="topgrid">
@@ -557,6 +587,7 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
     <div class="filter st" role="search">
       <label class="sbox gsel"><span class="lb">ゲーム</span><select id="fg" aria-label="ゲームで絞り込み"></select></label>
       <label class="sbox ksel"><span class="lb">形式</span><select id="fk" aria-label="形式で絞り込み"><option value="">すべて</option><option value="大会">大会</option><option value="祭り">祭り</option><option value="交流会">交流会</option></select></label>
+      <label class="sbox ksel"><span class="lb">主催</span><select id="fb" aria-label="主催の区分で絞り込み"><option value="">すべて</option><option value="公式">PG公式</option><option value="提携">提携サーバー</option><option value="一般">一般</option></select></label>
       <label class="sbox ksel"><span class="lb">対象</span><select id="ft" aria-label="対象で絞り込み"><option value="">すべて</option><option value="誰でも">誰でも</option><option value="配信者だけ">配信者だけ</option><option value="配信者と一般">配信者と一般</option></select></label>
       <label class="sbox"><span class="lb">検索</span><input id="q" type="search" placeholder="イベント名・内容・日付で検索" autocomplete="off"></label>
       <div class="dfilter">
@@ -680,12 +711,17 @@ const loadSheet = async () => {
     return parseCSV(await r.text());
   };
   const [ev, nw, ar] = await Promise.all([get(S.tabs.events).catch(() => null), get(S.tabs.news).catch(() => null), get(S.tabs.archive).catch(() => null)]);
-  if (ev && ev.length) window.SITE.events = ev.map((r) => {
+  // 「掲載」が空（今までの公式の行）か「承認済み」の行だけ出す。承認待ち・却下・非表示は出さない
+  const listed = (r) => { const st = String(r["掲載"] || "").trim(); return !st || st === "承認済み"; };
+  if (ev && ev.length) window.SITE.events = ev.filter(listed).map((r) => {
     const d = ymd(r["日付"]);
-    return { month: ym(r["月"]) || (d ? d.slice(0, 7) : ""), d, date: r["日時"] || (d ? d.replace(/-/g, "/") : "日程調整中"),
+    const board = /^(提携|一般)$/.test(String(r["区分"] || "").trim()) ? r["区分"].trim() : "公式";
+    return { board, host: r["主催"] || "", place: r["場所"] || "", start: r["開始時刻"] || "", end: r["終了時刻"] || "",
+      pickup: !!String(r["ピックアップ"] || "").trim() && !/^(false|0|×|いいえ)$/i.test(String(r["ピックアップ"]).trim()), month: ym(r["月"]) || (d ? d.slice(0, 7) : ""), d, date: r["日時"] || (d ? d.replace(/-/g, "/") : "日程調整中"),
       type: r["種類"] || "メイン", game: r["ゲーム"], name: r["イベント名"] || "イベント名未定", detail: r["詳細"] || "未定",
       confirmed: /^(済|確定|確定済み|○|◯|TRUE|true|yes|1)$/.test(r["確定"] || "") || /^確定済/.test(r["予定確定日"] || ""), fixOn: r["予定確定日"] || "", status: r["募集状況"] || "調整中", period: r["募集期間"], open: r["募集開始"] || "", close: r["募集締切"] || "", capacity: r["定員"], conditions: lines(r["応募条件"]), apply: r["参加方法"], staffRoles: r["運営の役割"] || "", staffOpen: r["運営募集開始"] || "", staffClose: r["運営募集締切"] || "",
-      rules: lines(r["ルール"]), note: r["備考"], kind: r["形式"] || "", who: r["対象"] || "", image: /^https:\/\/\S+$/.test(r["画像"] || "") ? r["画像"] : "", links: r["リンクURL"] ? [{ label: r["リンク名"] || "くわしく", url: r["リンクURL"] }] : [] };
+      rules: lines(r["ルール"]), note: r["備考"], kind: r["形式"] || "", who: r["対象"] || "", image: /^https:\/\/\S+$/.test(r["画像"] || "") ? r["画像"] : "", links: r["リンクURL"] ? [{ label: r["リンク名"] || "くわしく", url: r["リンクURL"] }] : [],
+      uid: /^[a-z0-9]{4,16}$/.test(r["ID"] || "") ? r["ID"] : "", likes: parseInt(r["気になる"], 10) || 0 };
   }).filter((e) => e.month);
   if (nw) window.SITE.news = nw.map((r) => ({ date: r["日付"], tag: r["タグ"], title: r["タイトル"], url: r["URL"] })).filter((n) => n.title);
   if (ar) window.SITE.archive = ar.map((r) => ({ name: r["イベント名"], date: r["日付"], game: r["ゲーム"],
@@ -714,7 +750,9 @@ $("#aboutBtns").innerHTML = btn(L.discord, "") + btn(L.x, "alt");
 const GC = { "VALORANT": "var(--pink)", "OW": "var(--cyan)", "Apex": "var(--mint)", "Minecraft": "#7dff6a" };
 const today = new Date();
 const EV = SITE.events;
-EV.forEach((e, i) => { e.id = e.id || `ev-${e.month}-${i}`; });
+EV.forEach((e) => { e.board = e.board || "公式"; });
+EV.forEach((e, i) => { e.legacy = `ev-${e.month}-${i}`; e.id = e.uid ? `e-${e.uid}` : e.id || e.legacy; });
+const findEv = (id) => EV.find((e) => e.id === id) || EV.find((e) => e.legacy === id);
 // ゲームは「A／B／C」のように複数書ける。先頭のゲームを色に使う
 EV.forEach((e) => { e.games = String(e.game || "").split(/\s*[／/、,]\s*/).map((g) => g.trim()).filter(Boolean); e.game = e.games[0] || ""; });
 const gameChips = (e, max = 3) => e.games.slice(0, max).map((g) => `<span class="gm">${esc(g)}</span>`).join("") + (e.games.length > max ? `<span class="gm more">ほか${e.games.length - max}</span>` : "");
@@ -751,13 +789,13 @@ const fixDate = (e) => { const f = /(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(e.
 const fixed = (e) => e.confirmed === true || (!!fixDate(e) && todayStr >= fixDate(e));
 const tentChip = (e) => fixed(e) ? "" : '<span class="tent">予定</span>';
 const stChip = (st) => st ? `<span class="stc" style="--s:${SC[st] || "var(--violet)"}">${esc(st)}</span>` : "";
-const nextEv = EV.filter((e) => e.d && new Date(e.d + "T23:59:59") >= today).sort((a, b) => a.d < b.d ? -1 : 1)[0];
+const nextEv = EV.filter((e) => e.board === "公式" && e.d && new Date(e.d + "T23:59:59") >= today).sort((a, b) => a.d < b.d ? -1 : 1)[0];
 const nextMonth = nextEv ? nextEv.month : null;
 const GLIST = ["VALORANT", "OW", "Apex"];
 /* 「2026-12-01 21:00」→「12/1 21:00」（運営募集の期間を短く出す） */
 const md = v => { const m = String(v || "").match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}:\d{2}))?/); return m ? `${+m[2]}/${+m[3]}${m[4] ? " " + m[4] : ""}` : String(v || ""); };
 EV.forEach((e) => e.games.forEach((g) => { if (!GLIST.includes(g)) GLIST.push(g); }));
-let fPast = false, fGame = "", fK = "", fT = "", fQ = "", fY = "", fD1 = "", fD2 = "";
+let fPast = false, fGame = "", fK = "", fT = "", fQ = "", fY = "", fD1 = "", fD2 = "", fB = "";
 // 日付がないイベント（日程調整中）は、その月が期間に重なっていれば表示する
 const monthEnd = (m) => { const [y, mo] = m.split("-").map(Number); return `${m}-${String(new Date(y, mo, 0).getDate()).padStart(2, "0")}`; };
 const inRange = (e) => {
@@ -765,14 +803,78 @@ const inRange = (e) => {
   const from = e.d || `${e.month}-01`, to = e.d || monthEnd(e.month);
   return (!fD1 || to >= fD1) && (!fD2 || from <= fD2);
 };
-const qText = (e) => [e.name, e.detail, e.games.join(" "), e.kind, e.who, e.date, e.type, e.d, e.d && e.d.replace(/-0?/g, "/"), e.month, e.month && e.month.replace("-", "年") + "月", e.month && (+e.month.slice(5)) + "月"].join(" ").toLowerCase();
-const filtering = () => !!(fGame || fK || fT || fQ || fY || fD1 || fD2);
+const qText = (e) => [e.name, e.detail, e.host, e.place, e.games.join(" "), e.kind, e.who, e.date, e.type, e.d, e.d && e.d.replace(/-0?/g, "/"), e.month, e.month && e.month.replace("-", "年") + "月", e.month && (+e.month.slice(5)) + "月"].join(" ").toLowerCase();
+const filtering = () => !!(fGame || fK || fT || fQ || fY || fD1 || fD2 || fB);
 // 「2月」「2027年2月」は月で探す（「12月」に当たらないように）
 const qMonth = (e) => { const m = /^(?:(\d{4})\s*年\s*)?(\d{1,2})\s*月$/.exec(fQ); if (!m) return null; return (!m[1] || e.month.startsWith(m[1])) && +e.month.slice(5) === +m[2]; };
-const match = (e) => (fPast || !e.ended) && (!fGame || e.games.includes(fGame)) && (!fK || e.kind === fK) && (!fT || e.who === fT) && (!fY || e.month.startsWith(fY)) && inRange(e) && (!fQ || (qMonth(e) ?? qText(e).includes(fQ)));
+const match = (e) => (fPast || !e.ended) && (!fB || e.board === fB) && (!fGame || e.games.includes(fGame)) && (!fK || e.kind === fK) && (!fT || e.who === fT) && (!fY || e.month.startsWith(fY)) && inRange(e) && (!fQ || (qMonth(e) ?? qText(e).includes(fQ)));
 // 「〜サブタイトル〜」は、入りきらないときだけまるごと次の行へ
 const nameHtml = (n) => { const m = /^(.*?)\s*([〜～~].*[〜～~])\s*$/.exec(n || ""); return m && m[1] ? `${esc(m[1])} <span class="sub">${esc(m[2])}</span>` : esc(n); };
-const kindChips = (e) => (e.kind ? `<span class="kd">${esc(e.kind)}</span>` : "") + (e.who && e.who !== "誰でも" ? `<span class="who">${esc(e.who)}</span>` : "");
+const boardChips = (e) => e.board === "提携" ? `<span class="ptn">提携</span>${e.host ? `<span class="host">主催：${esc(e.host)}</span>` : ""}`
+  : e.board === "一般" ? (e.host ? `<span class="host">主催：${esc(e.host)}</span>` : "") : '<span class="pgp">PLAYGAME PRESENTS</span>';
+const kindChips = (e) => boardChips(e) + (e.kind ? `<span class="kd">${esc(e.kind)}</span>` : "") + (e.who && e.who !== "誰でも" ? `<span class="who">${esc(e.who)}</span>` : "");
+/* ---------- 掲示板用 Apps Script（閲覧数・通報。数字は目安） ---------- */
+const BOARD = (SITE.board && SITE.board.endpoint) || "";
+const send = (body) => { if (!BOARD) return; try { fetch(BOARD, { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), keepalive: true }).catch(() => {}); } catch (x) {} };
+const once = (k) => { try { if (sessionStorage.getItem(k)) return false; sessionStorage.setItem(k, "1"); } catch (x) {} return true; };
+if (once("pg-visit")) send({ action: "hit", kind: "visit", src: new URLSearchParams(location.search).get("from") === "discord" ? "discord" : "" });
+/* ---------- 気になる・シェア ---------- */
+const BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
+const LIKE_URL = (SITE.interest && SITE.interest.url) || "";
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (x) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) {} } };
+const cid = (() => { let c = store.get("pg-cid", ""); if (!c) { c = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); store.set("pg-cid", c); } return c; })();
+const likes = store.get("pg-like", {});
+const liked = (e) => !!(likes[e.uid] && likes[e.uid].on);
+/* シートの数は反映まで少しかかるので、押してから15分は押したときに返ってきた数を出す */
+const likeCount = (e) => { const l = likes[e.uid]; const n = l && Date.now() - l.t < 15 * 60000 ? l.n : e.likes; return Math.max(n || 0, liked(e) ? 1 : 0); };
+const shareUrl = (e) => e.uid ? `${BASE}e/${e.uid}/` : `${BASE}#${e.id}`;
+const shareText = (e) => `${e.name}\n${e.date}${e.games.length ? "（" + e.games.join("／") + "）" : ""}`;
+const say = (t) => { const el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.classList.remove("hide"); clearTimeout(say.t); say.t = setTimeout(() => el.classList.add("hide"), 2600); };
+const copy = async (t) => {
+  try { await navigator.clipboard.writeText(t); return true; } catch (x) {
+    const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (y) {} a.remove(); return ok;
+  }
+};
+const actHtml = (e) => {
+  const canLike = LIKE_URL && e.uid && !e.ended;
+  const n = likeCount(e);
+  return `<div class="dact st">
+    ${canLike ? `<button type="button" class="likeb${liked(e) ? " on" : ""}" id="likeBtn" aria-pressed="${liked(e)}"><span class="hrt" aria-hidden="true">${liked(e) ? "♥" : "♡"}</span>気になる<b id="likeN">${n || ""}</b></button>` : n ? `<span class="lkc big">♥ 気になる ${n}</span>` : ""}
+    <span class="shr"><span class="lb">シェア</span>
+      ${navigator.share ? `<button type="button" class="tbtn" id="shNative">📤 送る・共有</button>` : ""}
+      <a class="tbtn" id="shX" href="https://x.com/intent/post?text=${encodeURIComponent(shareText(e))}&url=${encodeURIComponent(shareUrl(e))}" target="_blank" rel="noopener">𝕏 ポスト</a>
+      <button type="button" class="tbtn" id="shCopy">🔗 リンクをコピー</button></span>
+    <p class="nudge" id="likeNudge" hidden>${/募集前|調整中/.test(e.status || "調整中") ? "募集がはじまったら通知で知らせる？" : "新しいイベントやお知らせも通知で受け取る？"} <button type="button" class="tbtn" id="nudgeBtn">🔔 通知を受け取る</button></p>
+  </div>`;
+};
+const bindAct = (e) => {
+  const $$ = (id) => document.getElementById(id);
+  if ($$("shNative")) $$("shNative").addEventListener("click", () => navigator.share({ title: e.name, text: shareText(e), url: shareUrl(e) }).catch(() => {}));
+  $$("shCopy").addEventListener("click", async () => say(await copy(shareUrl(e)) ? "リンクをコピーしました。DiscordやDMに貼ってね" : "コピーできませんでした"));
+  const b = $$("likeBtn");
+  if (!b) return;
+  let busyL = false;
+  b.addEventListener("click", async () => {
+    if (busyL) return; busyL = true;
+    const on = !liked(e), before = likeCount(e);
+    const draw = (n) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.querySelector(".hrt").textContent = on ? "♥" : "♡"; $$("likeN").textContent = n || ""; };
+    likes[e.uid] = { on, n: Math.max(0, before + (on ? 1 : -1)), t: Date.now() }; store.set("pg-like", likes); draw(likes[e.uid].n);
+    if (on) { const nb = $$("notiBtn"); if (nb && !nb.hidden) $$("likeNudge").hidden = false; }
+    try {
+      const r = await fetch(LIKE_URL, { method: "POST", body: JSON.stringify({ id: e.uid, cid, on }) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error);
+      likes[e.uid] = { on, n: j.count, t: Date.now() }; store.set("pg-like", likes); draw(j.count);
+    } catch (x) {
+      likes[e.uid] = { on: !on, n: before, t: Date.now() }; store.set("pg-like", likes);
+      b.classList.toggle("on", !on); b.setAttribute("aria-pressed", !on); b.querySelector(".hrt").textContent = !on ? "♥" : "♡"; $$("likeN").textContent = before || "";
+      $$("likeNudge").hidden = true; say("送れませんでした。時間をおいてもう一度押してね");
+    }
+    busyL = false;
+  });
+  $$("nudgeBtn").addEventListener("click", () => { const nb = $$("notiBtn"); if (nb) nb.click(); $$("likeNudge").hidden = true; });
+};
 const renderMonths = () => {
 // 日付順（日付のないイベントはその月の最後）
 const SHOWN = EV.filter(match).slice().sort((a, b) => a.month !== b.month ? (a.month < b.month ? -1 : 1) : (a.d || "9999") < (b.d || "9999") ? -1 : (a.d || "9999") > (b.d || "9999") ? 1 : 0);
@@ -786,13 +888,13 @@ const monthHtml = (m) => {
   return `<details class="mon${isNext ? " next" : ""}" data-m="${m}"${isNext || filtering() ? " open" : ""}>
     <summary><span class="mn"><b>${mo}</b>月</span><span class="my">${y}</span><span class="mt">${mainEv ? `<span class="mtn">${esc(mainEv.name)}</span>${mainEv.game ? `<span class="gm" style="--c:${GC[mainEv.game] || "var(--violet)"}">${esc(mainEv.game)}${mainEv.games.length > 1 ? " ほか" : ""}</span>` : ""}${tentChip(mainEv)}` : `<span class="mtn">${esc(list[0].name)}</span>`}</span>${isNext ? '<span class="nx">NEXT</span>' : ""}<span class="cnt">${others > 0 ? `ほか${others}件のイベント` : ""}</span><span class="chev" aria-hidden="true"></span></summary>
     <div class="evs">${list.map((e) => `
-      <a class="evr${e === nextEv ? " isnext" : ""}" href="#${e.id}" style="--c:${GC[e.game] || "var(--violet)"}">
+      <a class="evr${e === nextEv ? " isnext" : ""}${e.board !== "公式" ? " isboard" : ""}" href="#${e.id}" style="--c:${GC[e.game] || "var(--violet)"}">
         <div class="when"><span class="lb">日時</span><span class="dt">${esc(e.date)}</span></div>
         <div class="what">
-          <div class="nm"><span class="lb">名前</span><span class="tg ${e.type === "メイン" ? "main" : ""}">${esc(e.type)}</span>${gameChips(e)}${kindChips(e)}${tentChip(e)}${e === nextEv ? '<span class="nx">NEXT</span>' : ""}<p class="ttl">${esc(e.name)}</p></div>
+          <div class="nm"><span class="lb">名前</span>${e.board === "公式" ? `<span class="tg ${e.type === "メイン" ? "main" : ""}">${esc(e.type)}</span>` : ""}${gameChips(e)}${kindChips(e)}${tentChip(e)}${e === nextEv ? '<span class="nx">NEXT</span>' : ""}<p class="ttl">${esc(e.name)}</p></div>
           <div class="dtl"><span class="lb">詳細</span><p>${lines2br(e.detail)}</p></div>
           ${e.note ? `<div class="rmk"><span class="lb">備考</span><p>${lines2br(e.note)}</p></div>` : ""}
-          <div class="more">${stChip(e.status)}<span class="go">詳細を見る ▶</span></div>
+          <div class="more">${e.board === "公式" ? stChip(e.status) : ""}${likeCount(e) ? `<span class="lkc" aria-label="気になる ${likeCount(e)}人">♥ ${likeCount(e)}</span>` : ""}<span class="go">詳細を見る ▶</span></div>
         </div>
       </a>`).join("")}</div>
   </details>`;
@@ -821,6 +923,7 @@ $("#gpick").addEventListener("change", (ev) => {
 $("#fpast").addEventListener("change", (ev) => { fPast = ev.target.checked; renderMonths(); });
 $("#fk").addEventListener("change", (ev) => { fK = ev.target.value; renderMonths(); });
 $("#ft").addEventListener("change", (ev) => { fT = ev.target.value; renderMonths(); });
+$("#fb").addEventListener("change", (ev) => { fB = ev.target.value; renderMonths(); });
 $("#q").addEventListener("input", (ev) => { fQ = ev.target.value.trim().toLowerCase(); renderMonths(); });
 const years = [...new Set([...EV.map((e) => e.month.slice(0, 4)), String(today.getFullYear())])].filter(Boolean).sort();
 $("#fy").innerHTML = `<option value="">すべて</option>` + years.map((y) => `<option value="${y}">${y}年</option>`).join("");
@@ -828,8 +931,8 @@ $("#fy").addEventListener("change", (ev) => { fY = ev.target.value; renderMonths
 $("#fd1").addEventListener("change", (ev) => { fD1 = ev.target.value; renderMonths(); });
 $("#fd2").addEventListener("change", (ev) => { fD2 = ev.target.value; renderMonths(); });
 $("#fclear").addEventListener("click", () => {
-  fGame = fK = fT = fQ = fY = fD1 = fD2 = "";
-  $("#fk").value = ""; $("#ft").value = ""; fPast = false; $("#fpast").checked = false;
+  fGame = fK = fT = fQ = fY = fD1 = fD2 = fB = "";
+  $("#fk").value = ""; $("#ft").value = ""; $("#fb").value = ""; fPast = false; $("#fpast").checked = false;
   $("#q").value = ""; $("#fy").value = ""; $("#fd1").value = ""; $("#fd2").value = "";
   $("#fg").value = "";
   renderMonths();
@@ -854,23 +957,44 @@ const renderDetail = (e) => {
   $("#detailBody").innerHTML = `
     ${e.image ? `<figure class="dimg st" style="--c:${GC[e.game] || "var(--violet)"}"><img src="${esc(e.image)}" alt="${esc(e.name)}" loading="lazy" onerror="this.parentNode.remove()"></figure>` : ""}
     <div class="dhead st" style="--c:${GC[e.game] || "var(--violet)"}">
-      <div class="dtags"><span class="tg ${e.type === "メイン" ? "main" : ""}">${esc(e.type)}</span>${gameChips(e)}${kindChips(e)}${tentChip(e)}${e === nextEv ? '<span class="nx">NEXT</span>' : ""}<a class="back dback" href="#events">◀ イベント一覧へ</a></div>
+      <div class="dtags">${e.board === "公式" ? `<span class="tg ${e.type === "メイン" ? "main" : ""}">${esc(e.type)}</span>` : ""}${gameChips(e)}${kindChips(e)}${tentChip(e)}${e === nextEv ? '<span class="nx">NEXT</span>' : ""}<a class="back dback" href="#events">◀ イベント一覧へ</a></div>
       <div class="dmain"><h2 class="dname">${nameHtml(e.name)}</h2>
       <p class="ddate">${esc(e.date)}</p></div>
-      <div class="dstat"><span class="lb">募集状況</span>${stChip(e.status || "調整中")}</div>
+      ${e.board === "公式" ? `<div class="dstat"><span class="lb">募集状況</span>${stChip(e.status || "調整中")}</div>` : ""}
     </div>
+    ${actHtml(e)}
     <div class="dgrid">
       <div class="card st c-ov" style="animation-delay:.06s"><h3>イベント概要</h3><dl class="spec">
+        ${e.board !== "公式" ? row("主催", esc(e.host || "—") + (e.board === "提携" ? ' <span class="ptn">提携サーバー</span>' : "")) : ""}${row("場所", esc(e.place))}${e.board !== "公式" && e.start ? row("時間", esc(e.start + (e.end ? "〜" + e.end : "〜"))) : ""}
         ${row("ゲーム", esc(e.games.join("／") || "—"))}${row("内容", rich(e.detail))}${row("定員", esc(e.capacity || ""))}${row("備考", e.note ? rich(e.note) : "")}
       </dl></div>
-      <div class="card st c-ap" style="animation-delay:.12s"><h3>募集</h3><dl class="spec">
+      ${e.board === "公式" ? `      <div class="card st c-ap" style="animation-delay:.12s"><h3>募集</h3><dl class="spec">
         ${row("募集状況", stChip(e.status || "調整中"))}${row("募集期間", esc((e.period || "").replace(/\s*[-〜～~]\s*(?=\d{4}\/)/, " 〜 ")))}${row("参加方法", esc(e.apply || ""))}${(e.staffRoles || e.staffOpen) ? row("運営スタッフ募集", esc([e.staffRoles, (e.staffOpen || e.staffClose) ? `募集期間：${md(e.staffOpen)}〜${md(e.staffClose)}` : "", "DiscordのPGサーバーの告知から応募できます"].filter(Boolean).join("　"))) : ""}${row("配信について", '<a href="#guide">参加する皆さまへの注意事項 ▶</a>')}
-      </dl></div>
+      </dl></div>` : ""}
       ${e.conditions && e.conditions.length ? `<div class="card st c-cd" style="animation-delay:.18s"><h3>応募条件</h3>${list(e.conditions)}</div>` : ""}${e.rules && e.rules.length ? `<div class="card st c-rl" style="animation-delay:.22s"><h3>ルール</h3>${list(e.rules)}</div>` : ""}
       ${(e.links || []).some((l) => l.url) ? `<div class="dlinks st">${(e.links || []).filter((l) => l.url).map((l) => `<a class="btn"${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>` : ""}
     </div>
+    ${e.board !== "公式" ? `<p class="bnote st">このイベントは${e.board === "提携" ? "PGと提携しているサーバー" : "一般の方"}の主催です（PG主催ではありません）。参加方法やお問い合わせは主催者へどうぞ。掲載：PLAY GAME イベント情報${BOARD && e.uid ? '　<a href="#" id="reportBtn">🚩 問題を報告する</a>' : ""}</p>` : ""}
     <div class="dnav st">${prev ? `<a class="tbtn" href="#${prev.id}">◀ ${esc(prev.name)}</a>` : "<span></span>"}${next ? `<a class="tbtn" href="#${next.id}">${esc(next.name)} ▶</a>` : ""}</div>`;
+  bindAct(e);
+  const rb = document.getElementById("reportBtn");
+  if (rb) rb.addEventListener("click", (x) => {
+    x.preventDefault();
+    const done = store.get("pg-reported", []);
+    if (done.includes(e.uid)) { rb.textContent = "報告済みです。ありがとうございます"; return; }
+    if (!confirm("このイベントの内容に問題があるとPG運営に報告しますか？\n（まちがい・危ない内容・PG主催と誤解させる内容など）")) return;
+    send({ action: "report", id: e.uid }); store.set("pg-reported", [...done, e.uid]); rb.textContent = "報告しました。ありがとうございます";
+  });
+  if (once("pg-view:" + e.id)) send({ action: "hit", kind: "view" });
 };
+/* 今月のピックアップ：シートの「ピックアップ」列に印のある、今月開催でまだ終わっていないイベント */
+const picks = EV.filter((e) => e.pickup && !e.ended && e.month === monthStr).sort((a, b) => (a.d || "9999") < (b.d || "9999") ? -1 : 1).slice(0, 6);
+if (picks.length) {
+  $("#pickup").hidden = false;
+  $("#pickup").innerHTML = `<h3 class="px">★ ${today.getMonth() + 1}月のピックアップ</h3><div class="pkl">${picks.map((e) => `
+    <a class="pk" href="#${e.id}" style="--c:${GC[e.game] || "var(--violet)"}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      <span>${boardChips(e)}${gameChips(e, 2)}</span><span class="pkn">${esc(e.name)}</span><span class="pkd">${esc(e.date)}${e.start && !/\d:\d\d/.test(e.date) ? " " + esc(e.start) + "〜" : ""}</span></a>`).join("")}</div>`;
+}
 if (nextEv) $("#nextbox").innerHTML = `<span class="badge">NEXT</span><span class="px">${esc(nextEv.date)}　${esc(nextEv.name)}${nextEv.game ? "（" + esc(nextEv.games.join("／")) + "）" : ""}</span><a href="#${nextEv.id}">くわしく ▶</a>`;
 $("#arch").innerHTML = SITE.archive.length ? SITE.archive.map((a) => `
   <article class="card res"><p class="vol">${esc(a.name || a.vol)}</p><div class="date">${esc(a.date)}${a.game ? "・" + esc(a.game) : ""}</div>
@@ -879,7 +1003,7 @@ $("#arch").innerHTML = SITE.archive.length ? SITE.archive.map((a) => `
   : `<div class="empty"><b>NO DATA</b>イベントが終わったら、ここに記録と結果が載ります。</div>`;
 /* お知らせ：シートの「お知らせ」タブに加えて、「募集開始」「運営募集開始」の日が来たイベントを自動で載せる */
 const autoNews = [];
-EV.filter((e) => !/未定/.test(e.name)).forEach((e) => {
+EV.filter((e) => e.board === "公式" && !/未定/.test(e.name)).forEach((e) => {
   const o = ymd(e.open);
   if (o && o <= todayStr) autoNews.push({ date: o.replace(/-/g, "."), tag: "募集開始", title: `「${e.name}」の参加募集を開始しました！`, href: `#${e.id}` });
 });
@@ -924,7 +1048,7 @@ const buildWipe = () => {
 buildWipe(); addEventListener("resize", buildWipe);
 let cur = null, busy = false;
 const setPage = (id) => {
-  const ev = EV.find((e) => e.id === id);
+  const ev = findEv(id);
   if (ev) renderDetail(ev);
   const pid = ev ? "detail" : id, navId = ev ? "events" : id;
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("cur", p.id === pid));
@@ -933,7 +1057,7 @@ const setPage = (id) => {
   const hudEl = document.getElementById("hud"); if (hudEl) hudEl.hidden = id !== "about" || LITE;
   if (id !== "about") { const tt = document.getElementById("toast"); if (tt) tt.classList.add("hide"); }
 };
-const valid = (id) => PAGES.includes(id) || EV.some((e) => e.id === id);
+const valid = (id) => PAGES.includes(id) || !!findEv(id);
 const go = (id, anim = true) => {
   if (!valid(id)) id = "about";
   if (id === cur || busy) return;
