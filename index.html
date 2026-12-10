@@ -740,7 +740,7 @@ const loadSheet = async () => {
     return { month: ym(r["月"]) || (d ? d.slice(0, 7) : ""), d, date: r["日時"] || (d ? d.replace(/-/g, "/") : "日程調整中"),
       type: r["種類"] || "メイン", game: r["ゲーム"], name: r["イベント名"] || "イベント名未定", detail: r["詳細"] || "未定",
       confirmed: /^(済|確定|確定済み|○|◯|TRUE|true|yes|1)$/.test(r["確定"] || "") || /^確定済/.test(r["予定確定日"] || ""), fixOn: r["予定確定日"] || "", status: r["募集状況"] || "調整中", period: r["募集期間"], open: r["募集開始"] || "", close: r["募集締切"] || "", capacity: r["定員"], conditions: lines(r["応募条件"]), apply: r["参加方法"], staffRoles: r["運営の役割"] || "", staffOpen: r["運営募集開始"] || "", staffClose: r["運営募集締切"] || "",
-      rules: lines(r["ルール"]), note: r["備考"], kind: r["形式"] || "", who: r["対象"] || "", image: /^https:\/\/\S+$/.test(r["画像"] || "") ? r["画像"] : "", links: r["リンクURL"] ? [{ label: r["リンク名"] || "くわしく", url: r["リンクURL"] }] : [] };
+      rules: lines(r["ルール"]), note: r["備考"], kind: r["形式"] || "", who: r["対象"] || "", image: /^https:\/\/\S+$/.test(r["画像"] || "") ? r["画像"] : "", links: r["リンクURL"] ? [{ label: r["リンク名"] || "くわしく", url: r["リンクURL"] }] : [], sid: r["ID"] || "", raw: r };
   }).filter((e) => e.month);
   if (nw) window.SITE.news = nw.map((r) => ({ date: r["日付"], tag: r["タグ"], title: r["タイトル"], url: r["URL"] })).filter((n) => n.title);
   if (ar) window.SITE.archive = ar.map((r) => ({ name: r["イベント名"], date: r["日付"], game: r["ゲーム"],
@@ -769,7 +769,8 @@ $("#aboutBtns").innerHTML = btn(L.discord, "") + btn(L.x, "alt");
 const GC = { "VALORANT": "var(--pink)", "OW": "var(--cyan)", "Apex": "var(--mint)", "Minecraft": "#7dff6a" };
 const today = new Date();
 const EV = SITE.events;
-EV.forEach((e, i) => { e.id = e.id || `ev-${e.month}-${i}`; });
+// シートの「ID」列があれば、それをURLに使う（並びが変わっても同じURL・Discordの告知からのリンク先）
+EV.forEach((e, i) => { e.id = e.id || (e.sid && /^[\w-]+$/.test(e.sid) ? `ev-${e.sid}` : `ev-${e.month}-${i}`); });
 // ゲームは「A／B／C」のように複数書ける。先頭のゲームを色に使う
 EV.forEach((e) => { e.games = String(e.game || "").split(/\s*[／/、,]\s*/).map((g) => g.trim()).filter(Boolean); e.game = e.games[0] || ""; });
 const gameChips = (e, max = 3) => e.games.slice(0, max).map((g) => `<span class="gm">${esc(g)}</span>`).join("") + (e.games.length > max ? `<span class="gm more">ほか${e.games.length - max}</span>` : "");
@@ -930,7 +931,7 @@ const renderDetail = (e) => {
         ${row("ゲーム", esc(e.games.join("／") || "—"))}${row("内容", rich(e.detail))}${row("定員", esc(e.capacity || ""))}${row("備考", e.note ? rich(e.note) : "")}
       </dl></div>
       <div class="card st c-ap" style="animation-delay:.12s"><h3>募集</h3><dl class="spec">
-        ${row("募集状況", stChip(e.status || "調整中"))}${row("募集期間", esc((e.period || "").replace(/\s*[-〜～~]\s*(?=\d{4}\/)/, " 〜 ")))}${row("参加方法", esc(e.apply || ""))}${(e.staffRoles || e.staffOpen) ? row("運営スタッフ募集", esc([e.staffRoles, (e.staffOpen || e.staffClose) ? `募集期間：${md(e.staffOpen)}〜${md(e.staffClose)}` : "", "DiscordのPGサーバーの告知から応募できます"].filter(Boolean).join("　"))) : ""}${row("配信について", '<a href="#guide">参加する皆さまへの注意事項 ▶</a>')}
+        ${row("募集状況", stChip(e.status || "調整中"))}${row("募集期間", esc((e.period || "").replace(/\s*[-〜～~]\s*(?=\d{4}\/)/, " 〜 ")))}${row("参加方法", esc(e.apply || ""))}${(e.staffRoles || e.staffOpen) ? row("運営スタッフ募集", esc([e.staffRoles, (e.staffOpen || e.staffClose) ? `募集期間：${md(e.staffOpen)}〜${md(e.staffClose)}` : "", "このページの下の「運営スタッフ募集」から応募できます（Discordでログイン）"].filter(Boolean).join("　"))) : ""}${row("配信について", '<a href="#guide">参加する皆さまへの注意事項 ▶</a>')}
       </dl></div>
       ${e.conditions && e.conditions.length ? `<div class="card st c-cd" style="animation-delay:.18s"><h3>応募条件</h3>${list(e.conditions)}</div>` : ""}${e.rules && e.rules.length ? `<div class="card st c-rl" style="animation-delay:.22s"><h3>ルール</h3>${list(e.rules)}</div>` : ""}
       ${(e.links || []).some((l) => l.url) ? `<div class="dlinks st">${(e.links || []).filter((l) => l.url).map((l) => `<a class="btn"${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>` : ""}
@@ -957,7 +958,7 @@ const staffDays = {};
 EV.filter((e) => !/未定/.test(e.name)).forEach((e) => { const o = ymd(e.staffOpen); if (o && o <= todayStr) (staffDays[o] = staffDays[o] || []).push(e); });
 Object.entries(staffDays).forEach(([o, list]) => {
   const ms = [...new Set(list.map((e) => Number(e.month.slice(5))))];
-  autoNews.push({ date: o.replace(/-/g, "."), tag: "運営募集", title: `${ms.length === 1 ? ms[0] + "月の" : ""}イベント${list.length}件の運営スタッフ募集を開始しました！Discordの告知から応募できます`, href: list.length === 1 ? `#${list[0].id}` : "#events" });
+  autoNews.push({ date: o.replace(/-/g, "."), tag: "運営募集", title: `${ms.length === 1 ? ms[0] + "月の" : ""}イベント${list.length}件の運営スタッフ募集を開始しました！HPのイベントページから応募できます`, href: list.length === 1 ? `#${list[0].id}` : "#events" });
 });
 const newsKey = (n) => ymd(n.date) || String(n.date || "");
 const NEWS = [...SITE.news, ...autoNews.filter((a) => !SITE.news.some((n) => n.title === a.title))].sort((a, b) => newsKey(b).localeCompare(newsKey(a)));
@@ -992,7 +993,7 @@ const buildWipe = () => {
   wipe.innerHTML = h; wipe.dataset.max = cols + rows;
 };
 buildWipe(); addEventListener("resize", buildWipe);
-let cur = null, busy = false;
+let cur = null, busy = false, pendingGo = null;
 const setPage = (id) => {
   const ev = EV.find((e) => e.id === id);
   if (ev) { renderDetail(ev); if (window.PG_HOOKS && PG_HOOKS.detail) try { PG_HOOKS.detail(ev, $("#dExtra")); } catch (er) { console.warn(er); } }
@@ -1007,7 +1008,9 @@ const setPage = (id) => {
 const valid = (id) => PAGES.includes(id) || EV.some((e) => e.id === id);
 const go = (id, anim = true) => {
   if (!valid(id)) id = "about";
-  if (id === cur || busy) return;
+  // 切り替えの途中に来た移動は、終わってから行う（すばやく押しても取りこぼさない）
+  if (busy) { pendingGo = id; return; }
+  if (id === cur) return;
   if (!anim || reduce || cur === null) { setPage(id); return; }
   busy = true;
   const cells = [...wipe.children], mx = +wipe.dataset.max, step = 260 / mx;
@@ -1015,7 +1018,7 @@ const go = (id, anim = true) => {
   setTimeout(() => {
     setPage(id);
     cells.forEach((c) => c.animate([{ transform: "scale(1.05) rotate(0deg)" }, { transform: "scale(0) rotate(-45deg)" }], { duration: 200, delay: +c.dataset.d * step, fill: "forwards", easing: "ease-in" }));
-    setTimeout(() => { busy = false; }, 480);
+    setTimeout(() => { busy = false; const n = pendingGo; pendingGo = null; if (n && n !== cur) go(n); }, 480);
   }, 200 + 260 + 40);
 };
 addEventListener("hashchange", () => go(location.hash.slice(1)));

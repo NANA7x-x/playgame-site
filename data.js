@@ -63,6 +63,11 @@ window.SITE = {
     { date: "2026.11.22", tag: "予定", title: "2027年のイベント日程（仮）を公開しました。内容は決まり次第お知らせします", url: "" },
     { date: "2026.11.22", tag: "サイト", title: "PLAY GAME 公式サイトを公開しました", url: "" }
   ],
+  // ---- 参加者向けの窓口（HPエントリー・マイページ・気になる・掲示板）----
+  // gateway：HPの窓口（apps-script/attendance の Apps Script を「ウェブアプリ」で公開したURL）。空のあいだは「準備中」と表示
+  // discordClientId：Discord Developer Portal → NANA Support → OAuth2 の CLIENT ID（NANA Support のアプリIDと同じ）
+  platform: { gateway: "", discordClientId: "1564264912690225152", hpUrl: "https://nana7x-x.github.io/playgame-site/" },
+
   // ---- 常設コンテンツ（PGC）：イベントではないので、日時・定員・締切は書かない ----
   // ※チャンネル名はサーバーに合わせて書きかえてください
   pgc: [
