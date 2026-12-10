@@ -556,8 +556,8 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
     <h2 class="st"><span class="ic" style="--c:var(--cyan)"></span>イベント情報</h2>
     <div class="filter st" role="search">
       <label class="sbox gsel"><span class="lb">ゲーム</span><select id="fg" aria-label="ゲームで絞り込み"></select></label>
-      <label class="sbox ksel"><span class="lb">形式</span><select id="fk" aria-label="形式で絞り込み"><option value="">すべて</option><option value="大会">大会</option><option value="祭り">祭り</option><option value="交流会">交流会</option></select></label>
-      <label class="sbox ksel"><span class="lb">対象</span><select id="ft" aria-label="対象で絞り込み"><option value="">すべて</option><option value="誰でも">誰でも</option><option value="配信者だけ">配信者だけ</option><option value="配信者と一般">配信者と一般</option></select></label>
+      <label class="sbox ksel"><span class="lb">形式</span><select id="fk" aria-label="形式で絞り込み"></select></label>
+      <label class="sbox ksel"><span class="lb">対象</span><select id="ft" aria-label="対象で絞り込み"></select></label>
       <label class="sbox"><span class="lb">検索</span><input id="q" type="search" placeholder="イベント名・内容・日付で検索" autocomplete="off"></label>
       <div class="dfilter">
         <label class="sbox ysel"><span class="lb">年</span><select id="fy" aria-label="年で絞り込み"></select></label>
@@ -819,6 +819,13 @@ $("#gpick").addEventListener("change", (ev) => {
   location.hash = "#events";
 });
 $("#fpast").addEventListener("change", (ev) => { fPast = ev.target.checked; renderMonths(); });
+/* 形式・対象の選択肢は、シートに実在する値から作る（ジャンルが変わってもサイトの改修はいらない）。
+   よく使う値はこの順で先頭に、それ以外の値は後ろに名前順で並べる */
+const KIND_ORDER = ["賞金大会", "ゆるカスタム", "交流会／祭り", "交流会・祭り"], WHO_ORDER = ["誰でも", "配信者だけ", "配信者と一般"];
+const optList = (vals, order) => [...new Set(vals.filter(Boolean))].sort((a, b) => { const ia = order.indexOf(a), ib = order.indexOf(b); return ia !== ib ? (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) : a.localeCompare(b, "ja"); });
+const fillSel = (sel, vals, order) => { $(sel).innerHTML = `<option value="">すべて</option>` + optList(vals, order).map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join(""); };
+fillSel("#fk", EV.map((e) => e.kind), KIND_ORDER);
+fillSel("#ft", EV.map((e) => e.who), WHO_ORDER);
 $("#fk").addEventListener("change", (ev) => { fK = ev.target.value; renderMonths(); });
 $("#ft").addEventListener("change", (ev) => { fT = ev.target.value; renderMonths(); });
 $("#q").addEventListener("input", (ev) => { fQ = ev.target.value.trim().toLowerCase(); renderMonths(); });
