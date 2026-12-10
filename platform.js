@@ -353,6 +353,7 @@
     const card = (x) => {
       if (x.official) { const e = x.e; return `<article class="card official"><span><span class="pf-chip off">PLAYGAMEプレゼンツ</span>${e.kind ? `<span class="pf-chip">${esc(e.kind)}</span>` : ""}</span><b>${esc(e.name)}</b><span>📅 ${esc(e.date)}${e.games.length ? "　🕹 " + esc(e.games.join("／")) : ""}</span><a class="pf-btn" href="#${esc(e.id)}">くわしく</a></article>`; }
       const r = x.r, pt = r["区分"] === "提携", rec = r["カテゴリ"] !== "イベント";
+      if (r["区分"] === "公式") return `<article class="card official"><span><span class="pf-chip off">PLAYGAMEプレゼンツ</span>${r["ゲーム"] ? `<span class="pf-chip">${esc(r["ゲーム"])}</span>` : ""}</span><b>${esc(r["タイトル"])}</b><span>${r["日時"] ? "📅 " + esc(r["日時"]) : ""}</span><p style="white-space:pre-line;margin:0">${esc(r["内容"])}</p></article>`;
       return `<article class="card"><span>${pt ? `<span class="pf-chip pt">提携</span>` : `<span class="pf-chip gen">一般</span>`}${rec ? `<span class="pf-chip ${/有償/.test(r["条件"]) ? "paid" : "free"}">${/有償/.test(r["条件"]) ? "有償" : "無償"}</span>` : ""}${r["ゲーム"] ? `<span class="pf-chip">${esc(r["ゲーム"])}</span>` : ""}</span>
         <b>${esc(r["タイトル"])}</b><span>${r["日時"] ? "📅 " + esc(r["日時"]) + "　" : ""}主催：${esc(r["主催"])}${pt && r["主催サーバー"] ? `（${esc(r["主催サーバー"])}）` : ""}</span>
         <p style="white-space:pre-line;margin:0">${esc(r["内容"])}</p>${r["条件"] ? `<span class="pf-note">条件：${esc(r["条件"])}</span>` : ""}${r["応募方法"] ? `<span class="pf-note">応募方法：${esc(r["応募方法"])}</span>` : ""}${r["締切"] ? `<span class="pf-note">⏰ 締切：${esc(r["締切"])}</span>` : ""}
