@@ -63,6 +63,18 @@ window.SITE = {
     { date: "2026.11.22", tag: "予定", title: "2027年のイベント日程（仮）を公開しました。内容は決まり次第お知らせします", url: "" },
     { date: "2026.11.22", tag: "サイト", title: "PLAY GAME 公式サイトを公開しました", url: "" }
   ],
+  // ---- 参加者向けの窓口（HPエントリー・マイページ・気になる・掲示板）----
+  // gateway：HPの窓口（apps-script/attendance の Apps Script を「ウェブアプリ」で公開したURL）。空のあいだは「準備中」と表示
+  // discordClientId：Discord Developer Portal → NANA Support → OAuth2 の CLIENT ID（NANA Support のアプリIDと同じ）
+  platform: { gateway: "", discordClientId: "1564264912690225152", hpUrl: "https://nana7x-x.github.io/playgame-site/" },
+
+  // ---- 常設コンテンツ（PGC）：イベントではないので、日時・定員・締切は書かない ----
+  // ※チャンネル名はサーバーに合わせて書きかえてください
+  pgc: [
+    { name: "🎧 常設VC", about: "だれでもいつでも入れるボイスチャンネル。一緒に遊ぶ人をさがしたり、作業や雑談に。", place: "PGのDiscord「常設VC」カテゴリ", how: "入るだけでOK。聞き専もOKです", rules: "暴言・煽り・ハラスメントは禁止\n配信するときは、ほかの人にひとこと声をかけてください" },
+    { name: "📣 常設募集", about: "「今から一緒にやる人！」をいつでも募集できるチャンネル。", place: "PGのDiscord「常設募集」チャンネル", how: "ゲーム名・人数・ランク帯・VCの有無を書いて募集", rules: "知らない人への急なフレンド申請は禁止（まずVCやチャットで）\n宣伝・招待リンクの投稿は禁止" },
+    { name: "🎨 ファンアート展示", about: "PGやイベントにちなんだファンアートを飾れる場所。", place: "PGのDiscord「ファンアート」チャンネル", how: "画像を投稿するだけ。ひとこと添えるとうれしいです", rules: "自作のものだけ。転載は禁止" }
+  ],
   links: {
     discord: { title: "Discordサーバー", sub: "プレイゲームに参加する", url: "https://discord.gg/8S9cybdeA7" },
     x:       { title: "主催のX", sub: "@7x_x7x_x7・告知と最新情報", url: "https://x.com/7x_x7x_x7" }

@@ -25,3 +25,14 @@ GitHub Pages で公開している PLAY GAME（PG）の公式サイトです。
 - はじめに1回だけ：GitHub のこのリポジトリ → Settings → Secrets and variables → Actions → **New repository secret** で、名前 `ONESIGNAL_REST_API_KEY`、値に OneSignal の「Settings → Keys & IDs」の REST API Key を入れる
 - 送った通知は `data/push-sent.json` に記録され、同じ通知は二度送りません。最初の1回は、今あるお知らせを記録するだけで送りません
 - すぐ確認したいときは Actions タブ →「HPのプッシュ通知を自動で送る」→ Run workflow
+
+## 参加者向けの窓口（platform.js）
+
+- **エントリー**：イベントの詳細ページから。Discordでログイン → PGサーバーに参加していることを確認 → エントリー。チームのイベントはリーダーがチームを作って招待コード（リンク）をメンバーに送り、全員がそろったらリーダーが送信します
+- **マイページ**（`#mypage`）：申し込みの状態（確認待ち／確定／キャンセル待ち／確定できない）・キャンセル（当日開始3時間前まで）・作成中のチーム
+- **運営スタッフ募集**：運営募集の期間中だけ、イベントの詳細ページから応募できます
+- **気になる**・**シェア**（X・リンクのコピー）：イベントの詳細ページ
+- **今月のピックアップ**：シートの「ピックアップ」列にチェック（TRUE・✓・○）を入れた今月のイベントがトップに出ます
+- **掲示板**（`#board`）：公式（シートのイベント）＋提携・一般のイベント、テストプレイヤー募集・実況者募集
+
+`data.js` の `platform.gateway` に「HPの窓口」（`apps-script/attendance` の Apps Script）のURLを入れると動きます。空のあいだは「準備中」と表示します。準備の手順は `apps-script/attendance/README.md`。

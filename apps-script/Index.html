@@ -87,7 +87,7 @@ button:disabled{opacity:.5;cursor:wait}
       <div class="grid">
         <label class="full"><span class="req">イベント名</span><input name="イベント名" maxlength="100" placeholder="PROFLUX CUP 01"><span class="hint">「イベント名未定」のあいだは Discord の告知は出ません</span></label>
         <label>種類<select name="種類"><option>メイン</option><option>小規模</option><option>Nexus Server</option></select></label>
-        <label>形式<select name="形式"><option>大会</option><option>祭り</option><option>交流会</option></select><span class="hint">HPの「形式」の絞り込みに使います</span></label>
+        <label>形式<select name="形式"><option>賞金大会</option><option>ゆるカスタム</option><option>交流会／祭り</option></select><span class="hint">ジャンル（HPの「形式」の絞り込みに使います）。賞金大会は年3回・18歳以上のみ</span></label>
         <label>対象<select name="対象"><option>誰でも</option><option>配信者だけ</option><option>配信者と一般</option></select><span class="hint">HPの「対象」の絞り込みに使います</span></label>
         <label>ゲーム<input name="ゲーム" list="games" placeholder="例：VALORANT　複数なら Party Animals／Gang Beasts"><span class="hint">具体的なゲーム名を書いてください（「いろいろ」「パーティゲーム」はNG）。複数のときは「／」で区切ります</span></label>
       </div>
@@ -119,7 +119,7 @@ button:disabled{opacity:.5;cursor:wait}
     <fieldset><legend>内容</legend>
       <div class="grid">
         <div class="full tplbox">
-          <div class="tplrow"><b>📝 ひな形</b><button type="button" class="tplbtn" data-t="大会">大会</button><button type="button" class="tplbtn" data-t="祭り">祭り</button><button type="button" class="tplbtn" data-t="交流会">交流会</button></div>
+          <div class="tplrow"><b>📝 ひな形</b><button type="button" class="tplbtn" data-t="賞金大会">賞金大会</button><button type="button" class="tplbtn" data-t="ゆるカスタム">ゆるカスタム</button><button type="button" class="tplbtn" data-t="交流会／祭り">交流会／祭り</button></div>
           <p class="hint">押すと詳細に書き方の見本が入ります（ルール・応募条件・参加方法も、空なら一緒に入ります）。（　）の中を書きかえて、いらない行は消してください。</p>
           <details class="tips"><summary>書き方のコツ</summary><ul>
             <li>1行目に「どんなイベントか」をひとことで（HPの一覧とDiscordの告知でいちばん目に入ります）</li>
@@ -139,7 +139,7 @@ button:disabled{opacity:.5;cursor:wait}
         <label>募集状況<select name="募集状況"><option>調整中</option><option>募集前</option><option>募集中</option><option>締切</option><option>開催終了</option></select></label>
         <label>定員<input name="定員" placeholder="8チーム"></label>
         <label class="full">応募条件<textarea name="応募条件" placeholder="1行に1つ書くと、HPで箇条書きになります"></textarea></label>
-        <label class="full">参加方法<textarea name="参加方法" placeholder="Discordの募集開始のお知らせにある「📝 エントリー」ボタンから申し込み"></textarea></label>
+        <label class="full">参加方法<textarea name="参加方法" placeholder="HPのイベントページからエントリー"></textarea></label>
         <div class="full tplbox">
           <b>📝 Discordのエントリー（申し込み）</b>
           <div class="tplrow" style="margin:6px 0 4px"><span class="hint">受付のしかた：</span>
@@ -383,20 +383,21 @@ $('#imgFile').addEventListener('change', async (ev) => {
 });
 /* 詳細のひな形 */
 const TPL = {
-  '大会': {
-    '詳細': '🏆 （どんな大会か、ひとことで）\n\n📅 当日の流れ\n・20:00 集合・ルール説明\n・20:15 試合開始\n・22:30ごろ 結果発表\n\n🎁 賞品・表彰\n・（優勝チームに〇〇、MVPに〇〇）\n\n💬 ひとこと\n（どんな人に来てほしいか、雰囲気など）',
+  '賞金大会': {
+    '詳細': '🏆 （どんな大会か、ひとことで）\n年に3回だけの、PGの賞金大会です。\n\n📅 当日の流れ\n・20:00 集合・ルール説明\n・20:15 試合開始\n・22:30ごろ 結果発表\n\n🎁 賞品\n・（優勝チーム ◯円×◯人／準優勝チーム ◯円×◯人）\n\n💬 ひとこと\n（どんな人に来てほしいか、雰囲気など）',
     'ルール': '試合形式：（トーナメント／総当たり／ポイント制）\n1試合の形式：（BO1など）\nマップ・モード：（運営が指定など）\n遅刻・欠席：（開始時刻にそろわないチームは不戦敗など）',
-    '応募条件': 'PGのDiscordサーバーに参加していること\nDiscordのVCで運営の話を聞けること\n当日の開始時刻から最後まで参加できること',
-    '参加方法': 'Discordの募集開始のお知らせにある「📝 エントリー」ボタンから申し込み（代表者が1回申し込めばOK）'
+    '応募条件': '18歳以上の方のみ（賞金・賞品のある大会のため）\nPGのDiscordサーバーに参加していること\nチームエントリーのみ・先着順（定員に達し次第、締切前でも募集終了。以降はキャンセル待ち）\n運営関係者は参加できません\n当日の開始時刻から最後まで参加できること',
+    '参加方法': 'HPのイベントページからエントリー（Discordでログイン。チームのメンバー全員がPGサーバーに参加している必要があります）'
   },
-  '祭り': {
-    '詳細': '🎉 （どんな祭りか、ひとことで）\n\n🎮 部屋の例\n・（ゲーム名）\n・（ゲーム名）\n\n📌 楽しみ方\n・好きな部屋に出入り自由\n・途中参加・途中抜けOK\n\n💬 ひとこと\n（初めての人へのメッセージなど）',
-    'ルール': '順位なし\n好きな部屋に出入り自由\n部屋ごとに担当の運営がいます',
-    '応募条件': 'PGのDiscordサーバーに参加していること',
-    '参加方法': '申込不要。当日、PGのDiscordのイベント用VCに来るだけでOK'
+  'ゆるカスタム': {
+    '詳細': '🎮 （どんなカスタムか、ひとことで）\n\n🎖 参加できるランク\n・（◯◯帯まで／今月はランク制限なし）\n\n📅 当日の流れ\n・21:00 集合\n・21:10 試合開始\n\n💬 ひとこと\n（雰囲気など。チームがまだの人は「チームさがし交流会」へ）',
+    'ルール': '試合形式：（総当たり／ポイント制など）\n賞品・表彰はありません\n遅刻・欠席：（開始時刻にそろわないチームは不戦敗など）',
+    '応募条件': 'PGのDiscordサーバーに参加していること\nチームエントリーのみ・先着順（SHUFFLE系だけはひとりでエントリーOK）\n参加できるランク帯に、メンバー全員が入っていること',
+    '参加方法': 'HPのイベントページからエントリー（Discordでログイン。チームのメンバー全員がPGサーバーに参加している必要があります）'
   },
-  '交流会': {
-    '詳細': '🎮 （何をして遊ぶか、ひとことで）\n\n📌 こんな人におすすめ\n・（初めての人、〇〇が好きな人など）\n\n💬 ひとこと\n（雰囲気・用意するものなど）',
+  '交流会／祭り': {
+    '詳細': '🎉 （何をして遊ぶか、ひとことで）\n\n🎲 遊べるゲーム\n・（ゲーム名）\n・（ゲーム名）\n\n📌 楽しみ方\n・途中参加・途中抜けOK\n・ひとり参加大歓迎\n\n💬 ひとこと\n（初めての人へのメッセージなど）',
+    'ルール': '順位・勝敗は付けません\n好きな部屋に出入り自由',
     '応募条件': 'PGのDiscordサーバーに参加していること',
     '参加方法': '申込不要。当日、PGのDiscordのイベント用VCに来るだけでOK'
   }
