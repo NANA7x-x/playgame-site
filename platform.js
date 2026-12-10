@@ -70,19 +70,20 @@
     if (!CFG.discordClientId) return alert("ログインの準備中です。");
     const state = Math.random().toString(36).slice(2);
     sessionStorage.setItem("pg-oauth", JSON.stringify({ state, back: back || location.hash || "#mypage" }));
-    const q = new URLSearchParams({ client_id: CFG.discordClientId, response_type: "code", scope: "identify guilds.members.read", redirect_uri: HP_URL, state, prompt: "none" });
+    // Discordの「トークンを直接もらう」方式（Client Secret を置かなくてよい）。トークンはHPの窓口で本人確認に使うだけ
+    const q = new URLSearchParams({ client_id: CFG.discordClientId, response_type: "token", scope: "identify guilds.members.read", redirect_uri: HP_URL, state, prompt: "none" });
     location.href = "https://discord.com/oauth2/authorize?" + q;
   }
   function logout() { LS.set("pg-session", ""); me = null; rerender(); }
   async function finishLogin() {
-    const q = new URLSearchParams(location.search);
-    if (!q.get("code")) return;
+    const q = new URLSearchParams(location.hash.slice(1));
+    if (!q.get("access_token")) return;
     let saved = {};
     try { saved = JSON.parse(sessionStorage.getItem("pg-oauth") || "{}"); } catch (e) {}
     sessionStorage.removeItem("pg-oauth");
-    history.replaceState(null, "", location.pathname + (saved.back || "#mypage"));
+    history.replaceState(null, "", location.pathname + location.search + (saved.back || "#mypage"));
     if (saved.state !== q.get("state")) return;
-    const out = await call("login", { code: q.get("code") });
+    const out = await call("login", { token: q.get("access_token") });
     if (out.ok) LS.set("pg-session", out.session);
     else sessionStorage.setItem("pg-login-error", out.error || "ログインに失敗しました");
   }

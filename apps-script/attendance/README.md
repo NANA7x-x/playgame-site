@@ -13,12 +13,10 @@
 2. Code.gs を貼り直して保存 → 上の関数を `setup` にして ▶ 実行（新しく「外部サービスへの接続」の許可が出るので許可）
 3. **Discord Developer Portal** → NANA Support → **OAuth2**
    - **Redirects** に `https://nana7x-x.github.io/playgame-site/` を追加して保存
-   - **Client Secret** の「Reset Secret」で出た値をメモ（人に見せない）
-4. Apps Script の **プロジェクトの設定（⚙）→ スクリプト プロパティ** に次の5つを追加
+4. Apps Script の **プロジェクトの設定（⚙）→ スクリプト プロパティ** に次の4つを追加（Client Secret はいりません）
    | プロパティ | 値 |
    |---|---|
    | `DISCORD_CLIENT_ID` | `1564264912690225152`（NANA Support のアプリID） |
-   | `DISCORD_CLIENT_SECRET` | 3でメモした値 |
    | `GUILD_ID` | PGサーバーのID |
    | `HP_URL` | `https://nana7x-x.github.io/playgame-site/`（3と1文字も違わないこと） |
    | `INVITE_URL` | PGサーバーの招待リンク（期限なし） |

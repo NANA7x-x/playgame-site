@@ -115,7 +115,7 @@ function out_(o) {
 /* ==================================================================
  *  HPの窓口（B-1〜B-3・C-1・C-4・C-5）
  *  スクリプトのプロパティ（プロジェクトの設定 → スクリプト プロパティ）に入れるもの：
- *    DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET … Discord Developer Portal → NANA Support → OAuth2
+ *    DISCORD_CLIENT_ID … Discord Developer Portal → NANA Support → OAuth2 の CLIENT ID（Client Secret はいりません）
  *    GUILD_ID … PGサーバーのID
  *    HP_URL … https://nana7x-x.github.io/playgame-site/ （OAuth2 の Redirects にも同じURLを登録）
  *    INVITE_URL … PGサーバーの招待リンク
@@ -189,12 +189,16 @@ function discord_(path, token) {
   return { code: r.getResponseCode(), body: r.getResponseCode() < 300 ? JSON.parse(r.getContentText()) : null };
 }
 function login_(b) {
-  const r = UrlFetchApp.fetch('https://discord.com/api/v10/oauth2/token', {
-    method: 'post', muteHttpExceptions: true,
-    payload: { client_id: prop_('DISCORD_CLIENT_ID'), client_secret: prop_('DISCORD_CLIENT_SECRET'), grant_type: 'authorization_code', code: String(b.code || ''), redirect_uri: prop_('HP_URL') }
-  });
-  if (r.getResponseCode() >= 300) return { ok: false, error: 'Discordでのログインに失敗しました。もう一度お試しください。' };
-  const tok = JSON.parse(r.getContentText());
+  // HPがDiscordから直接もらったトークン（Client Secret はいらない方式）。念のため、Client Secret が設定してあれば code 方式も受ける
+  let tok = { access_token: String(b.token || '') };
+  if (!tok.access_token && b.code && prop_('DISCORD_CLIENT_SECRET')) {
+    const r = UrlFetchApp.fetch('https://discord.com/api/v10/oauth2/token', {
+      method: 'post', muteHttpExceptions: true,
+      payload: { client_id: prop_('DISCORD_CLIENT_ID'), client_secret: prop_('DISCORD_CLIENT_SECRET'), grant_type: 'authorization_code', code: String(b.code), redirect_uri: prop_('HP_URL') }
+    });
+    if (r.getResponseCode() < 300) tok = JSON.parse(r.getContentText());
+  }
+  if (!tok.access_token) return { ok: false, error: 'Discordでのログインに失敗しました。もう一度お試しください。' };
   const me = discord_('/users/@me', tok.access_token);
   if (!me.body) return { ok: false, error: 'Discordのアカウントを読めませんでした。' };
   const u = { id: me.body.id, name: me.body.global_name || me.body.username, username: me.body.username,
