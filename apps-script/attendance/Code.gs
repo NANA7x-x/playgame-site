@@ -485,6 +485,12 @@ function archive_(ss, list) {
   return n;
 }
 
+/** HPの窓口を使う前に1回だけ ▶実行：Discord に問い合わせる許可（外部サービスへの接続）を出す */
+function authorizeDiscord() {
+  const r = UrlFetchApp.fetch('https://discord.com/api/v10/gateway', { muteHttpExceptions: true });
+  Logger.log('Discord への接続：' + r.getResponseCode() + '（200ならOK）');
+}
+
 /** 最初に1回だけ ▶実行してもよい：イベント表の「最後」に、まだない列（ピックアップ・掲載）を足す（既存の列は動かさない） */
 function addColumns() {
   const ev = events_(SpreadsheetApp.openById(SHEET_ID));

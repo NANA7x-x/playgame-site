@@ -10,7 +10,7 @@
 ## HPの窓口を使う準備（1回だけ）
 
 1. 下の「最初の準備」がまだなら、先にそちらをする（URLと合言葉をBOTにつなぐ）
-2. Code.gs を貼り直して保存 → 上の関数を `setup` にして ▶ 実行（新しく「外部サービスへの接続」の許可が出るので許可）
+2. Code.gs を貼り直して保存 → 上の関数を `authorizeDiscord` にして ▶ 実行（「外部サービスへの接続」の許可が出るので許可）
 3. **Discord Developer Portal** → NANA Support → **OAuth2**
    - **Redirects** に `https://nana7x-x.github.io/playgame-site/` を追加して保存
 4. Apps Script の **プロジェクトの設定（⚙）→ スクリプト プロパティ** に次の4つを追加（Client Secret はいりません）
