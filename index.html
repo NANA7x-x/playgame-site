@@ -468,7 +468,7 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
 #appDlg ol{margin:0 0 12px;padding-left:1.4em;line-height:1.8;font-size:14px}
 #appDlg .row{display:flex;justify-content:flex-end}
 @supports(padding:env(safe-area-inset-top)){body{padding-bottom:env(safe-area-inset-bottom)}}
-/* ---- ジャンル（新5分類）。ジャンルを前面に、種類（メイン／小規模）は補助表示 ---- */
+/* ---- ジャンル（新5分類）。ジャンルを前面に、種類（定期／単発）は補助表示 ---- */
 .kd{border-color:var(--gc,var(--line));color:var(--gc,var(--sub));font-weight:700;background:color-mix(in srgb,var(--gc,transparent) 12%,transparent)}
 .kd.g1{--gc:#ffd84a}.kd.g2{--gc:var(--cyan)}.kd.g3{--gc:var(--mint)}.kd.g4,.who.g4{--gc:var(--pink)}
 .tg.sub{font-size:11px;opacity:.75;border-style:dashed}
@@ -593,7 +593,7 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
         <dt><span class="who g4">🎥 配信者オンリー</span></dt><dd>配信活動をしている人が対象（配信者枠＋一般枠のMIXもあり）。ほかのジャンルと重なる区分で、大会・カスタムの形ならチームエントリーのみ・先着順。賞金が出る回は賞金大会のルールになります</dd>
         <dt><span class="kd">常設サーバー系（PGC）</span></dt><dd>いつでも使える常設コンテンツ（常設VC・常設募集など）。イベントではないので一覧には出ません → <a href="#pgc">常設コンテンツの案内 ▶</a></dd>
       </dl>
-      <p class="note">⚠ 賞金大会は18歳以上のみ。それ以外のジャンルは全年齢OKですが、ゲーム自体に年齢制限がある場合はそのタイトルには参加できません（18歳未満の方は「18歳未満」ロールを付けてください）。<br>「メイン／小規模」は開催の規模の目安です。</p>
+      <p class="note">⚠ 賞金大会は18歳以上のみ。それ以外のジャンルは全年齢OKですが、ゲーム自体に年齢制限がある場合はそのタイトルには参加できません（18歳未満の方は「18歳未満」ロールを付けてください）。<br>「定期」は月2回（第1・3土曜日）のカジュアルなマルチゲーム、「単発」は不定期のFPS大会やサーバーゲームです。</p>
     </details>
     <div class="evtools st"><button type="button" class="tbtn" id="openAll">すべて開く</button><button type="button" class="tbtn" id="closeAll">すべて閉じる</button><button type="button" class="tbtn" id="openNext">NEXTだけ開く</button></div>
     <div class="months st" id="months" style="animation-delay:.08s"></div>
@@ -720,8 +720,10 @@ const parseCSV = (t) => {
   }
   if (f !== "" || row.length) { row.push(f); rows.push(row); }
   if (!rows.length) return [];
-  const head = rows[0].map((h) => h.trim());
-  return rows.slice(1).filter((r) => r.some((v) => v.trim() !== "")).map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+  // シートの1行目が空で2行目が見出しの場合（イベントタブ）でも読めるよう、見出し行を探す
+  const hi = rows.findIndex((r) => r.some((v) => ["月", "イベント名", "日付", "タイトル"].includes(v.trim())));
+  const head = (rows[hi < 0 ? 0 : hi] || []).map((h) => h.trim());
+  return rows.slice((hi < 0 ? 0 : hi) + 1).filter((r) => r.some((v) => v.trim() !== "")).map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
 };
 const ymd = (v) => { const m = String(v || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : ""; };
 const ym = (v) => { const m = String(v || "").match(/(\d{4})\D+(\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2, "0")}` : ""; };
@@ -832,7 +834,7 @@ const nameHtml = (n) => { const m = /^(.*?)\s*([〜～~].*[〜～~])\s*$/.exec(n
 const genreNo = (k) => /賞金/.test(k || "") ? 1 : /カスタム/.test(k || "") ? 2 : /交流|祭/.test(k || "") ? 3 : 0;
 const WHO_LABEL = { "配信者だけ": "🎥 配信者オンリー", "配信者と一般": "🎥 配信者オンリー（MIX：配信者枠＋一般枠）" };
 const kindChips = (e) => (e.kind ? `<span class="kd g${genreNo(e.kind)}">${esc(e.kind)}</span>` : "") + (e.who && e.who !== "誰でも" ? `<span class="who g4" title="ジャンル4：配信者オンリー">${esc(WHO_LABEL[e.who] || e.who)}</span>` : "");
-const typeChip = (e) => `<span class="tg sub ${e.type === "メイン" ? "main" : ""}" title="開催の規模">${esc(e.type)}</span>`;
+const typeChip = (e) => `<span class="tg sub ${e.type === "単発" || e.type === "メイン" ? "main" : ""}" title="定期／単発">${esc(e.type)}</span>`;
 const renderMonths = () => {
 // 日付順（日付のないイベントはその月の最後）
 const SHOWN = EV.filter(match).slice().sort((a, b) => a.month !== b.month ? (a.month < b.month ? -1 : 1) : (a.d || "9999") < (b.d || "9999") ? -1 : (a.d || "9999") > (b.d || "9999") ? 1 : 0);
@@ -841,7 +843,7 @@ const mname = (m) => { const [y, mo] = m.split("-"); return { y, mo: +mo }; };
 const thisMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
 const monthHtml = (m) => {
   const list = SHOWN.filter((e) => e.month === m), { y, mo } = mname(m), isNext = m === nextMonth;
-  const mainEv = list.find((e) => e.type === "メイン");
+  const mainEv = list.find((e) => e.type === "単発" || e.type === "メイン");
   const others = list.length - (mainEv ? 1 : 1);
   return `<details class="mon${isNext ? " next" : ""}" data-m="${m}"${isNext || filtering() ? " open" : ""}>
     <summary><span class="mn"><b>${mo}</b>月</span><span class="my">${y}</span><span class="mt">${mainEv ? `<span class="mtn">${esc(mainEv.name)}</span>${mainEv.game ? `<span class="gm" style="--c:${GC[mainEv.game] || "var(--violet)"}">${esc(mainEv.game)}${mainEv.games.length > 1 ? " ほか" : ""}</span>` : ""}${tentChip(mainEv)}` : `<span class="mtn">${esc(list[0].name)}</span>`}</span>${isNext ? '<span class="nx">NEXT</span>' : ""}<span class="cnt">${others > 0 ? `ほか${others}件のイベント` : ""}</span><span class="chev" aria-hidden="true"></span></summary>
