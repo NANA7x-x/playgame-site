@@ -629,6 +629,12 @@ footer span{background:none;padding:0}
 .topLogo{display:block;width:100%;height:auto;filter:drop-shadow(0 0 26px #a24bea66)}
 .topBtns{margin-top:22px;flex-wrap:nowrap}
 .topBtns .btn{flex:1;justify-content:center;white-space:nowrap}
+.notiBtns{margin-top:12px}
+.notiBtns .btn{cursor:pointer;font-family:inherit}
+.notiBtns .btn[hidden]{display:none}
+.notiBtns .btn:disabled{opacity:.75;cursor:default;box-shadow:none}
+.notiMsg{margin:10px 2px 0;color:var(--muted);font-size:13.5px;line-height:1.7}
+.notiMsg:empty{display:none}
 .topDesc h2{background:none;border:0;box-shadow:none;padding:0;margin:0 0 16px;font-size:clamp(28px,3.6vw,40px)}
 .topDesc #aboutText p{font-size:17px;line-height:1.95;margin:0 0 14px;max-width:62ch}
 .topDesc .nextbox{margin-top:20px}
@@ -636,8 +642,6 @@ footer span{background:none;padding:0}
 .topNews{margin-top:clamp(40px,6vw,64px)}
 .topNews .sh{margin-bottom:14px}
 .topNews ul.news li{grid-template-columns:8em minmax(0,1fr) auto}
-.topSub{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:clamp(36px,5vw,56px)}
-.topSub .links{grid-template-columns:minmax(0,1fr)}
 @media(max-width:760px){
   .bar nav{right:14px}
   .topHero{grid-template-columns:minmax(0,1fr);gap:26px}
@@ -646,7 +650,6 @@ footer span{background:none;padding:0}
   .topDesc #aboutText p{font-size:16px}
   .topNews ul.news li{grid-template-columns:6.8em minmax(0,1fr);gap:4px 14px}
   .topNews ul.news .tg{grid-column:2}
-  .topSub{grid-template-columns:minmax(0,1fr)}
 }
 
 /* ---------- イベント詳細：手書きメモ配置（2026-12-16） ----------
@@ -748,6 +751,10 @@ footer span{background:none;padding:0}
       <div class="topBrand st">
         <img class="topLogo" src="img/mark2.png" alt="PG（PLAY GAME）">
         <div class="row topBtns" id="aboutBtns"></div>
+        <div id="appBox" hidden>
+          <div class="row topBtns notiBtns"><button type="button" class="btn alt" id="notiBtn" hidden>🔔 お知らせを受け取る</button><button type="button" class="btn alt" id="appBtn" hidden>📲 ホーム画面に追加</button></div>
+          <p class="notiMsg" id="appMsg"></p>
+        </div>
       </div>
       <div class="topDesc st" style="animation-delay:.08s">
         <h2>プレイゲームとは</h2>
@@ -759,13 +766,6 @@ footer span{background:none;padding:0}
     <div class="topNews st" style="animation-delay:.15s">
       <h3 class="sh"><span class="ic" style="--c:var(--violet)"></span>お知らせ</h3>
       <ul class="news" id="newsList"></ul>
-    </div>
-    <div class="topSub">
-      <div class="st" style="animation-delay:.22s">
-        <h3 class="sh"><span class="ic"></span>リンク</h3>
-        <div class="links" id="linkList"></div>
-        <div class="card appbox" id="appBox" style="--c:var(--mint)" hidden><span class="t">アプリ・通知</span><p id="appMsg">ホーム画面に置いたり、新しいイベントの通知を受け取ったりできます</p><div class="abtns"><button type="button" class="tbtn" id="notiBtn" hidden>🔔 通知を受け取る</button><button type="button" class="tbtn" id="appBtn" hidden>📲 ホーム画面に追加</button></div></div>
-      </div>
     </div>
   </section>
 
@@ -1220,9 +1220,6 @@ Object.entries(staffDays).forEach(([o, list]) => {
 const newsKey = (n) => ymd(n.date) || String(n.date || "");
 const NEWS = [...SITE.news, ...autoNews.filter((a) => !SITE.news.some((n) => n.title === a.title))].sort((a, b) => newsKey(b).localeCompare(newsKey(a)));
 $("#newsList").innerHTML = NEWS.map((n) => `<li><time>${esc(n.date)}</time><span>${n.href ? `<a href="${esc(n.href)}">${esc(n.title)}</a>` : n.url ? `<a${ext(n.url)}>${esc(n.title)}</a>` : esc(n.title)}</span><span class="tg">${esc(n.tag)}</span></li>`).join("");
-$("#linkList").innerHTML = Object.values(L).map((l, i) => `
-  <a class="card lk${l.url ? "" : " off"}" style="--c:${COLS[i % 4]}"${ext(l.url)}>
-    <span class="t">${esc(l.title)}</span><span class="s">${esc(l.sub)}</span><span class="go">${l.url ? "ひらく ▶" : "準備中"}</span></a>`).join("");
 $("#updated").textContent = "最終更新 " + SITE.updated + "　・　更新はイベントの節目ごと";
 const tw = ["PLAY GAME", "プレイゲーム"];
 if (nextEv) tw.push(`NEXT ▶ ${nextEv.date} ${nextEv.name}${fixed(nextEv) ? "" : "（予定）"}`);
@@ -1566,7 +1563,7 @@ Promise.race([Promise.all([loadSheet().catch(() => {}), window.PG_PRELOAD ? wind
     steps.innerHTML = ios
       ? "<li>Safariでこのページを開く</li><li>下（iPadは上）の共有ボタン <b>⬆️</b> をタップ</li><li>「<b>ホーム画面に追加</b>」を選んで「追加」</li>"
       : "<li>ブラウザ右上の <b>︙</b> メニューを開く</li><li>「<b>ホーム画面に追加</b>」または「<b>アプリをインストール</b>」を選ぶ</li><li>「追加」/「インストール」をタップ</li>";
-    note.textContent = ios ? "iPhoneで通知を受け取るには、追加したアプリから開いて「🔔 通知を受け取る」を押してね。" : "";
+    note.textContent = ios ? "iPhoneで通知を受け取るには、追加したアプリから開いて「🔔 お知らせを受け取る」を押してね。" : "";
     open();
   });
 
@@ -1584,14 +1581,16 @@ Promise.race([Promise.all([loadSheet().catch(() => {}), window.PG_PRELOAD ? wind
   };
   function refresh() {
     const st = notiState();
-    nbtn.hidden = st === "none" || st === "on" || st === "fail";
-    nbtn.textContent = "🔔 通知を受け取る";
-    msg.textContent = st === "on" ? "🔔 通知オン：新しいイベントやお知らせが届きます"
-      : st === "denied" ? "🔕 通知がブロックされています（ブラウザの設定から許可してね）"
-      : st === "ios" ? "📲 iPhoneはホーム画面に追加すると通知を受け取れます"
-      : st === "fail" ? (navigator.brave ? "🔕 Braveでは通知の読み込みが止められています（シールドをオフにするか、ChromeやSafariで開いてね）" : "🔕 通知の準備ができませんでした（広告ブロックをオフにするか、別のブラウザで試してね）")
-      : "📲 ホーム画面に置いたり、新しいイベントの通知を受け取ったりできます";
-    box.hidden = btn.hidden && nbtn.hidden && st !== "on" && st !== "denied" && st !== "ios" && st !== "fail";
+    nbtn.hidden = st === "none" || st === "fail";
+    nbtn.disabled = st === "on" || st === "denied";
+    nbtn.textContent = st === "on" ? "🔔 お知らせ受信中"
+      : st === "denied" ? "🔕 通知ブロック中"
+      : "🔔 お知らせを受け取る";
+    msg.textContent = st === "denied" ? "通知がブロックされています（ブラウザの設定から許可してね）"
+      : st === "ios" ? "iPhoneはホーム画面に追加すると通知を受け取れます"
+      : st === "fail" ? (navigator.brave ? "Braveでは通知の読み込みが止められています（シールドをオフにするか、ChromeやSafariで開いてね）" : "通知の準備ができませんでした（広告ブロックをオフにするか、別のブラウザで試してね）")
+      : "";
+    box.hidden = btn.hidden && nbtn.hidden && !msg.textContent;
   }
   nbtn.addEventListener("click", async () => {
     if (ios && !standalone) { btn.click(); return; }
