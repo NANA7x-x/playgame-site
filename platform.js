@@ -1,7 +1,7 @@
 /* ============================================================
    PLAY GAME 公式サイト：参加者向けの窓口（platform.js）
    ・Discordログイン＋サーバー参加の確認 → イベントのエントリー／チーム／運営募集への応募（B-1〜B-3）
-   ・マイページ（申し込みの確認・キャンセル）、気になる（C-1）、シェア（C-2）、今月のピックアップ（C-3）、掲示板（C-4・C-5）
+   ・マイページ（申し込みの確認・キャンセル）、気になる（C-1）、シェア（C-2）、今月のピックアップ（C-3）
    受付の正は NANA Support（BOT）。HPは「HPの窓口」（Apps Script）に送るだけで、確定はBOTが決めて「状態」が変わる。
    設定は data.js の SITE.platform（gateway：HPの窓口のURL、discordClientId）
    ============================================================ */
@@ -16,7 +16,6 @@
   let API = null;              // index.html から渡される描画の道具（EV など）
   let me = null;               // ログイン中の人とマイページの中身
   const status = new Map();    // 「イベント名|日付」→ エントリー状況（BOTが書く表示用ミラー）
-  let board = [];              // 掲示板（承認済みだけ）
 
   /* ---------- 見た目 ---------- */
   const css = document.createElement("style");
@@ -47,10 +46,7 @@
 .pf-chip.off{border-color:var(--pink);color:var(--ink);background:#ff3fd022}.pf-chip.pt{border-color:var(--cyan);color:var(--cyan)}.pf-chip.gen{color:var(--muted)}
 .pf-chip.paid{border-color:#ffd84a;color:#ffd84a}.pf-chip.free{border-color:var(--mint);color:var(--mint)}
 .pf-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.pf-board article{display:grid;gap:6px;align-content:start}.pf-board article.official{border-color:var(--pink)}
-.pf-board .credit{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
-.pf-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.pickup{margin:22px 0 0}.pickup .pf-board article{border-color:#ffd84a}
+.pf-board article{display:grid;gap:6px;align-content:start}.pickup{margin:22px 0 0}.pickup .pf-board article{border-color:#ffd84a}
 .pf-hide{display:none!important}`;
   document.head.appendChild(css);
 
@@ -93,7 +89,7 @@
     me = out.ok ? out : null;
   }
 
-  /* ---------- シート（表示用ミラー：エントリー状況・掲示板）を読む ---------- */
+  /* ---------- シート（表示用ミラー：エントリー状況）を読む ---------- */
   function parseCSV(t) {
     const rows = []; let row = [], c = "", q = false;
     for (let i = 0; i < t.length; i++) { const ch = t[i];
@@ -116,9 +112,8 @@
     const j = /^#join-([A-Z0-9]{4,12})$/i.exec(location.hash);
     if (j) { sessionStorage.setItem("pg-join", j[1].toUpperCase()); history.replaceState(null, "", location.pathname + location.search + "#mypage"); }
     await finishLogin();
-    const [st, bd] = await Promise.all([tabRows("エントリー状況").catch(() => []), tabRows("掲示板").catch(() => []), loadMe().catch(() => {})]);
+    const [st] = await Promise.all([tabRows("エントリー状況").catch(() => []), loadMe().catch(() => {})]);
     st.forEach((r) => status.set(key(r["イベント名"], r["日付"]), r));
-    board = bd.filter((r) => r["掲載"] === "承認済み");
   };
 
   /* ---------- イベントの情報 ---------- */
@@ -272,7 +267,6 @@
         if (act === "teamSubmit") alert("エントリーを送りました！運営のBOTが確認すると、マイページの状態が「確定」（定員に達していたら「キャンセル待ち」）に変わります。");
         await loadMe(); return rerender();
       }
-      if (act === "report") return report(b);
     });
     root.addEventListener("submit", async (ev) => {
       const e = cur();
@@ -287,7 +281,6 @@
       if (kind === "teamCreate") out = await call("teamCreate", { ...evKey, teamName: f.teamName.value.trim(), fields: pairs(f, "fx_t"), memberFields: pairs(f, "fx_m"), adult: ad });
       if (kind === "teamJoin") out = await call("teamJoin", { code: f.code.value.trim().toUpperCase(), memberFields: pairs(f, "fx_m"), adult: ad });
       if (kind === "staff") out = await call("staff", { ...evKey, roles: [...f.querySelectorAll('[name="role"]:checked')].map((x) => x.value), note: f.note.value });
-      if (kind === "board") return boardSubmit(f, out$, btn);
       btn.disabled = false;
       if (!out || !out.ok) { if (out && out.notMember) { await loadMe(); return rerender(); } return msg(out$, esc((out && out.error) || "送れませんでした")); }
       if (kind === "teamCreate") { sessionStorage.setItem("pg-new-team", out.code); location.hash = "#mypage"; }
@@ -358,94 +351,19 @@
       <p class="pf-note">${esc(String(e.detail || "").split("\n")[0])}</p><a class="pf-btn main" href="#${esc(e.id)}">くわしく見る</a></article>`).join("")}</div>`;
   }
 
-  /* ---------- 掲示板（C-4・C-5）：公式（シート）＋提携・一般（承認済み） ---------- */
-  let tab = "event";
-  const CATS = { event: "イベント", tester: "テストプレイヤー募集", caster: "実況者募集" };
-  function renderBoard() {
-    const el = $("#boardBody"); if (!el || !API) return;
-    const items = [];
-    if (tab === "event") API.EV.filter((e) => !e.ended && API.fixed(e)).forEach((e) => items.push({ official: true, e }));
-    board.filter((r) => (tab === "event" ? r["カテゴリ"] === "イベント" : r["カテゴリ"] === CATS[tab])).forEach((r) => items.push({ r }));
-    const card = (x) => {
-      if (x.official) { const e = x.e; return `<article class="card official"><span><span class="pf-chip off">PLAYGAMEプレゼンツ</span>${e.kind ? `<span class="pf-chip">${esc(e.kind)}</span>` : ""}</span><b>${esc(e.name)}</b><span>📅 ${esc(e.date)}${e.games.length ? "　🕹 " + esc(e.games.join("／")) : ""}</span><a class="pf-btn" href="#${esc(e.id)}">くわしく</a></article>`; }
-      const r = x.r, pt = r["区分"] === "提携", rec = r["カテゴリ"] !== "イベント";
-      if (r["区分"] === "公式") return `<article class="card official"><span><span class="pf-chip off">PLAYGAMEプレゼンツ</span>${r["ゲーム"] ? `<span class="pf-chip">${esc(r["ゲーム"])}</span>` : ""}</span><b>${esc(r["タイトル"])}</b><span>${r["日時"] ? "📅 " + esc(r["日時"]) : ""}</span><p style="white-space:pre-line;margin:0">${esc(r["内容"])}</p></article>`;
-      return `<article class="card"><span>${pt ? `<span class="pf-chip pt">提携</span>` : `<span class="pf-chip gen">一般</span>`}${rec ? `<span class="pf-chip ${/有償/.test(r["条件"]) ? "paid" : "free"}">${/有償/.test(r["条件"]) ? "有償" : "無償"}</span>` : ""}${r["ゲーム"] ? `<span class="pf-chip">${esc(r["ゲーム"])}</span>` : ""}</span>
-        <b>${esc(r["タイトル"])}</b><span>${r["日時"] ? "📅 " + esc(r["日時"]) + "　" : ""}主催：${esc(r["主催"])}${pt && r["主催サーバー"] ? `（${esc(r["主催サーバー"])}）` : ""}</span>
-        <p style="white-space:pre-line;margin:0">${esc(r["内容"])}</p>${r["条件"] ? `<span class="pf-note">条件：${esc(r["条件"])}</span>` : ""}${r["応募方法"] ? `<span class="pf-note">応募方法：${esc(r["応募方法"])}</span>` : ""}${r["締切"] ? `<span class="pf-note">⏰ 締切：${esc(r["締切"])}</span>` : ""}
-        <div class="pf-row">${/^https:\/\//.test(r["URL"] || "") ? `<a class="pf-btn" href="${esc(r["URL"])}" target="_blank" rel="noopener nofollow">くわしく ↗</a>` : ""}<button type="button" class="pf-btn" data-act="report" data-id="${esc(r["ID"])}">🚩 通報</button></div>
-        <span class="credit">掲載：PLAY GAME 掲示板（PG主催ではありません）　<a href="${esc(HP_URL)}">${esc(HP_URL.replace(/^https?:\/\//, ""))}</a></span></article>`;
-    };
-    const formOpen = el.dataset.form === "1";
-    el.innerHTML = `<p class="lead">PGのイベントと、提携サーバー・みなさんのイベントや募集をまとめて載せています。<a href="#partner">載せ方と区分について ▶</a></p>
-      <div class="pf-tabs">${Object.entries(CATS).map(([k, v]) => `<button type="button" class="pf-btn ${tab === k ? "on" : ""}" data-tab="${k}">${v}</button>`).join("")}<button type="button" class="pf-btn main" data-open="1">＋ 掲載を申し込む</button></div>
-      <div id="boardForm" class="pf ${formOpen ? "" : "pf-hide"}">${boardForm()}</div>
-      <div class="pf-board" style="margin-top:14px">${items.map(card).join("") || `<div class="empty"><b>NO POST</b>まだ載っているものはありません。</div>`}</div>`;
-    el.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; renderBoard(); }));
-    el.querySelector("[data-open]").addEventListener("click", () => { el.dataset.form = formOpen ? "" : "1"; renderBoard(); });
-    bindOnce(el);
-  }
-  function boardForm() {
-    if (!GW) return `<div class="card"><p>掲載の申し込みは準備中です。</p></div>`;
-    if (!me) return `<div class="card">${loginBox("掲載の申し込みにはDiscordでのログインが必要です（本人確認のため）。")}</div>`;
-    return `<div class="card"><form data-form="board" data-step="edit">
-      <label>載せたいもの *<select name="category">${Object.values(CATS).map((v) => `<option>${v}</option>`).join("")}</select></label>
-      <label>区分 *<select name="tier"><option value="一般">一般（だれでも）</option><option value="提携">提携（PGが承認した提携サーバー）</option></select></label>
-      <label>タイトル *<input name="title" required maxlength="80"></label>
-      <label>ゲーム（案件）<input name="game" maxlength="60"></label>
-      <label>日時（イベントのとき）<input name="date" maxlength="40" placeholder="2027/02/14 21:00〜"></label>
-      <label>主催者名 *<input name="organizer" required maxlength="60"></label>
-      <label>主催サーバー名（提携のとき）<input name="server" maxlength="60"></label>
-      <label>内容 *<textarea name="body" required maxlength="1500"></textarea></label>
-      <label>有償・無償（募集のとき必須）<select name="paid"><option value="">—</option><option>無償</option><option>有償</option></select></label>
-      <label>条件（期間・人数など）<input name="cond" maxlength="200"></label>
-      <label>応募方法（DiscordのDM先・フォームなど）<input name="apply" maxlength="200"></label>
-      <label>締切<input name="deadline" maxlength="40"></label>
-      <label>くわしいページのURL（https://）<input name="url" type="url" maxlength="200"></label>
-      <p class="pf-note">Discordの招待リンク・許可していないサイトのリンク・NGワードは載せられません。送ったあと、ルールとAIで確認してから載ります（要確認のものは運営が見ます）。一般のイベントには、PG主催ではないことが分かる表示とPGのクレジットが付きます。</p>
-      <div data-preview></div><button class="pf-btn main">確認画面へ</button><div data-msg></div></form></div>`;
-  }
-  async function boardSubmit(f, out$, btn) {
-    const g = (k) => (f[k] ? f[k].value.trim() : "");
-    const post = { category: g("category"), tier: g("tier"), title: g("title"), game: g("game"), date: g("date"), organizer: g("organizer"), server: g("server"), body: g("body"), paid: g("paid"), cond: g("cond"), apply: g("apply"), deadline: g("deadline"), url: g("url") };
-    btn.disabled = false;
-    if (/募集/.test(post.category) && !post.paid) return msg(out$, "募集は「有償／無償」を必ず選んでください");
-    if (f.dataset.step === "edit") {   // 確認画面（確定するまで登録しない）
-      f.dataset.step = "confirm";
-      f.querySelector("[data-preview]").innerHTML = `<div class="pf-msg ok"><b>この内容で送りますか？</b><br>${Object.entries(post).filter(([, v]) => v).map(([k, v]) => `${esc(k)}：${esc(v)}`).join("<br>")}</div>`;
-      btn.textContent = "この内容で送る"; msg(out$, ""); return;
-    }
-    btn.disabled = true; msg(out$, "送信中…", true);
-    const out = await call("board", { post });
-    btn.disabled = false;
-    if (!out.ok) { f.dataset.step = "edit"; btn.textContent = "確認画面へ"; return msg(out$, esc(out.error)); }
-    f.reset(); f.dataset.step = "edit"; btn.textContent = "確認画面へ"; f.querySelector("[data-preview]").innerHTML = "";
-    msg(out$, "受け付けました！確認が終わると掲示板に載ります（結果はマイページで見られます）。", true);
-  }
-  async function report(b) {
-    const id = b.dataset.id, done = new Set(LS.get("pg-reported", []));
-    if (done.has(id)) return alert("この掲載はもう通報しています。");
-    const reason = prompt("通報の理由を教えてください（例：内容がちがう、危ないリンク、迷惑など）");
-    if (reason == null) return;
-    const out = await call("report", { postId: id, reason });
-    if (!out.ok) return alert(out.error);
-    done.add(id); LS.set("pg-reported", [...done]); b.disabled = true; b.textContent = "通報しました";
-  }
-
   /* ---------- index.html とのつなぎ ---------- */
   let curPage = "";
   function rerender() {
     if (!API) return;
     if (curPage === "mypage") renderMy();
-    if (curPage === "board") renderBoard();
     if (curPage === "detail") { const id = location.hash.slice(1), e = API.EV.find((x) => x.id === id); if (e) detail(e, $("#dExtra")); }
   }
   window.PG_HOOKS = {
     chips,
     detail,
-    page(id) { curPage = id; if (id === "mypage") renderMy(); if (id === "board") renderBoard(); },
+    page(id) { curPage = id; if (id === "mypage") renderMy(); },
     ready(api) { API = api; renderPickup(); },
   };
   // テスト用（ブラウザのテストから中身を確かめる）
-  window.PG_PLATFORM = { status, get board() { return board; }, get me() { return me; }, entryPhase, soloOk, limits };
+  window.PG_PLATFORM = { status, get me() { return me; }, entryPhase, soloOk, limits };
 })();

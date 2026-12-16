@@ -477,9 +477,6 @@ html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(
 .legend dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:4px 0 12px}
 .legend dt{white-space:nowrap}.legend dd{margin:0;color:var(--sub);font-size:14px}
 .legend .note{font-size:13px;color:var(--sub);margin:0 0 12px}
-.pgc{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.pgc .card h3{margin:0 0 6px}.pgc .card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:14px}
-.pgc .card dt{color:var(--sub);white-space:nowrap}.pgc .card dd{margin:0}
 .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0 16px}
 .tier{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .tier b{display:block;font-size:16px;margin-bottom:4px}.tier p{margin:0;font-size:14px;color:var(--sub)}
@@ -734,9 +731,7 @@ footer span{background:none;padding:0}
       <a href="#about" class="px">トップ</a>
       <a href="#events" class="px">イベント情報</a>
       <a href="#archive" class="px">過去のイベント</a>
-      <a href="#pgc" class="px">常設コンテンツ</a>
       <a href="#guide" class="px">参加の注意</a>
-      <a href="#board" class="px">掲示板</a>
       <a href="#partner" class="px">提携・宣伝</a>
       <a href="#mypage" class="px">マイページ</a>
       <button type="button" class="themebtn" id="themeBtn" aria-label="ライトモードに切り替え" title="ライト／ダークの切り替え">☀ ライトモード</button>
@@ -783,13 +778,12 @@ footer span{background:none;padding:0}
         <button type="button" class="tbtn" id="fclear">条件をクリア</button>
       </div>
     </div>
-    <details class="legend st" id="legend"><summary>📖 ジャンルの見かた（5つのジャンル）</summary>
+    <details class="legend st" id="legend"><summary>📖 ジャンルの見かた（4つのジャンル）</summary>
       <dl>
         <dt><span class="kd g1">賞金大会</span></dt><dd>年3回だけ（VALORANT／Apex／OW）。<b>18歳以上のみ</b>。チームエントリーのみ・先着順。賞金・賞品・MVP表彰があるのはこのジャンルだけ。運営関係者は参加できません</dd>
         <dt><span class="kd g2">ゆるカスタム</span></dt><dd>エントリー制のカスタム。チームエントリーのみ・先着順。賞品・表彰はなし。月ごとに参加できるランク帯が変わります（SHUFFLE系だけはひとりでエントリーOK）</dd>
         <dt><span class="kd g3">交流会／祭り</span></dt><dd>申込不要・当日参加OKが基本。途中参加・途中抜けOK、ひとり参加大歓迎。順位や勝敗は付けません</dd>
         <dt><span class="who g4">🎥 配信者オンリー</span></dt><dd>配信活動をしている人が対象（配信者枠＋一般枠のMIXもあり）。ほかのジャンルと重なる区分で、大会・カスタムの形ならチームエントリーのみ・先着順。賞金が出る回は賞金大会のルールになります</dd>
-        <dt><span class="kd">常設サーバー系（PGC）</span></dt><dd>いつでも使える常設コンテンツ（常設VC・常設募集など）。イベントではないので一覧には出ません → <a href="#pgc">常設コンテンツの案内 ▶</a></dd>
       </dl>
       <p class="note">⚠ 賞金大会は18歳以上のみ。それ以外のジャンルは全年齢OKですが、ゲーム自体に年齢制限がある場合はそのタイトルには参加できません（18歳未満の方は「18歳未満」ロールを付けてください）。<br>「定期」は月2回（第1・3土曜日）のカジュアルなマルチゲーム、「単発」は不定期のFPS大会やサーバーゲームです。</p>
     </details>
@@ -806,16 +800,7 @@ footer span{background:none;padding:0}
     <div class="grid st" id="arch" style="animation-delay:.08s"></div>
   </section>
 
-  <section class="page" id="pgc" aria-label="常設コンテンツ（PGC）">
-    <h2 class="st"><span class="ic" style="--c:var(--violet)"></span>常設コンテンツ（PGC）</h2>
-    <p class="lead st">イベントの日じゃなくても、PGのDiscordでいつでも使えるコンテンツです。申し込みはいりません。</p>
-    <div class="pgc st" id="pgcList"></div>
-  </section>
 
-  <section class="page" id="board" aria-label="イベント掲示板">
-    <h2 class="st"><span class="ic" style="--c:var(--cyan)"></span>イベント掲示板</h2>
-    <div id="boardBody" class="st"></div>
-  </section>
 
   <section class="page" id="mypage" aria-label="マイページ">
     <h2 class="st"><span class="ic" style="--c:var(--pink)"></span>マイページ（エントリーの確認）</h2>
@@ -908,7 +893,7 @@ footer span{background:none;padding:0}
 (() => {
   const WEL = document.querySelector("#welcome");
   if (!WEL) return;
-  const PAGES = ["about", "events", "archive", "pgc", "guide", "partner", "board", "mypage"];
+  const PAGES = ["about", "events", "archive", "guide", "partner", "mypage"];
   const first = location.hash.slice(1);
   if (PAGES.includes(first) || /^ev-[\w-]+$/.test(first)) {
     window.__pgWelcomeDone = true;
@@ -1077,7 +1062,7 @@ const qMonth = (e) => { const m = /^(?:(\d{4})\s*年\s*)?(\d{1,2})\s*月$/.exec(
 const match = (e) => (fPast || !e.ended) && (!fGame || e.games.includes(fGame)) && (!fK || e.kind === fK) && (!fT || e.who === fT) && (!fY || e.month.startsWith(fY)) && inRange(e) && (!fQ || (qMonth(e) ?? qText(e).includes(fQ)));
 // 「〜サブタイトル〜」は、入りきらないときだけまるごと次の行へ
 const nameHtml = (n) => { const m = /^(.*?)\s*([〜～~].*[〜～~])\s*$/.exec(n || ""); return m && m[1] ? `${esc(m[1])} <span class="sub">${esc(m[2])}</span>` : esc(n); };
-/* ジャンル：1 賞金大会／2 ゆるカスタム／3 交流会・祭り／4 配信者オンリー（対象で分けた区分。ほかのジャンルと重なる）／5 常設サーバー系（イベント行なし） */
+/* ジャンル：1 賞金大会／2 ゆるカスタム／3 交流会・祭り／4 配信者オンリー（対象で分けた区分。ほかのジャンルと重なる） */
 const genreNo = (k) => /賞金/.test(k || "") ? 1 : /カスタム/.test(k || "") ? 2 : /交流|祭/.test(k || "") ? 3 : 0;
 const WHO_LABEL = { "配信者だけ": "🎥 配信者オンリー", "配信者と一般": "🎥 配信者オンリー（MIX：配信者枠＋一般枠）" };
 const kindChips = (e) => (e.kind ? `<span class="kd g${genreNo(e.kind)}">${esc(e.kind)}</span>` : "") + (e.who && e.who !== "誰でも" ? `<span class="who g4" title="ジャンル4：配信者オンリー">${esc(WHO_LABEL[e.who] || e.who)}</span>` : "");
@@ -1196,9 +1181,6 @@ const renderDetail = (e) => {
     <div id="dExtra"></div>
     <div class="dnav st">${prev ? `<a class="tbtn" href="#${prev.id}">◀ ${esc(prev.name)}</a>` : "<span></span>"}${next ? `<a class="tbtn" href="#${next.id}">${esc(next.name)} ▶</a>` : ""}</div>`;
 };
-/* 常設コンテンツ（PGC）：data.js の pgc に書く（イベントではないので日時・定員・締切は置かない） */
-$("#pgcList").innerHTML = (SITE.pgc || []).map((c) => `<article class="card"><h3>${esc(c.name)}</h3><p>${esc(c.about || "")}</p><dl>
-  <dt>場所</dt><dd>${esc(c.place || "")}</dd><dt>使える時間</dt><dd>いつでもOK</dd>${c.how ? `<dt>使い方</dt><dd>${rich(c.how)}</dd>` : ""}${c.rules ? `<dt>利用ルール</dt><dd>${rich(c.rules)}</dd>` : ""}</dl></article>`).join("") || `<div class="empty"><b>COMING SOON</b>常設コンテンツの案内を準備中です。</div>`;
 if (nextEv) $("#nextbox").innerHTML = `<span class="badge">NEXT</span><span class="px">${esc(nextEv.date)}　${esc(nextEv.name)}${nextEv.game ? "（" + esc(nextEv.games.join("／")) + "）" : ""}</span><a href="#${nextEv.id}">くわしく ▶</a>`;
 $("#arch").innerHTML = SITE.archive.length ? SITE.archive.map((a) => `
   <article class="card res"><p class="vol">${esc(a.name || a.vol)}</p><div class="date">${esc(a.date)}${a.game ? "・" + esc(a.game) : ""}</div>
@@ -1240,7 +1222,7 @@ const roBar = new ResizeObserver(setHH); roBar.observe(bar);
 
 
 /* ---------- pages + pixel wipe ---------- */
-const PAGES = ["about", "events", "archive", "pgc", "guide", "partner", "board", "mypage"];
+const PAGES = ["about", "events", "archive", "guide", "partner", "mypage"];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wipe = $("#wipe");
 const WC = 12;
@@ -1518,7 +1500,7 @@ const enter = () => {
   WEL.classList.add("out"); document.body.classList.remove("locked");
   setTimeout(() => { WEL.remove(); if (on) showToast(game.name + "：" + game.how); }, 650);
 };
-/* platform.js（エントリー・気になる・掲示板など）に、描画の道具を渡す */
+/* platform.js（エントリー・気になるなど）に、描画の道具を渡す */
 window.PG_API = { EV, SITE, esc, rich, go, renderMonths, fixed, todayStr };
 if (window.PG_HOOKS && PG_HOOKS.ready) try { PG_HOOKS.ready(window.PG_API); } catch (er) { console.warn(er); }
 const first = location.hash.slice(1);
