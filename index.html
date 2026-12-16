@@ -533,14 +533,6 @@ html[data-theme=light] .card,html[data-theme=light] details.mon{box-shadow:0 8px
 .chip{min-height:44px;padding:6px 16px;font:700 14px "M PLUS 1p",sans-serif;border-width:1px}
 .sbox input,.sbox select{min-height:46px;border-width:1px;border-radius:12px;padding:8px 14px}
 .sbox .lb{font-size:13.5px;color:var(--muted)}
-/* 検索は「検索する」を押したときだけ開く */
-.searchbox{flex:1 1 100%}
-.searchbox>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-weight:700;font-size:14px;color:var(--ink);background:var(--panel2)}
-.searchbox>summary::-webkit-details-marker{display:none}
-.searchbox>summary:hover{border-color:var(--cyan)}
-.searchbox[open]>summary{border-color:var(--cyan);color:var(--cyan)}
-.searchbody{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;margin-top:12px}
-.searchbody .sbox{flex:1 1 100%}
 
 /* イベント一覧：月ブロックと各行の階層 */
 .months{gap:14px}
@@ -657,34 +649,30 @@ footer span{background:none;padding:0}
   .topNews ul.news .tg{grid-column:2}
 }
 
-/* ---------- イベント詳細：手書きメモ配置（2026-12-16） ----------
-   左にイベント名・下にタグ、右上に日付と大きな「エントリーする」ボタン、
-   日付の下に広める・気になる、区切り線の下に概要・ルール・応募／募集条件を縦に。 */
-.dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 36px;align-items:start}
-.dleft{min-width:0}
-.dhead .dleft h2.dname{margin:0 0 14px}
+/* ---------- イベント詳細：上部の配置（2026-12-16 見直し） ----------
+   1行目にイベント名と日付、その下にタグ、さらに下にボタンを横一列に並べる。
+   区切り線の下は概要・ルール・応募／募集条件を縦に。 */
+.dhead{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.dtitleRow{display:flex;align-items:baseline;justify-content:space-between;gap:8px 28px;flex-wrap:wrap}
+.dhead h2.dname{margin:0}
+.dtitleRow .ddate{margin:0;white-space:nowrap}
 .dhead .dtags{grid-column:auto}
-.dright{display:grid;gap:12px;justify-items:end;text-align:right}
-.dtoprow{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:flex-end}
-.dtoprow .ddate{margin:0;white-space:nowrap}
-.dEntryBtn{display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:14px 38px;border:0;border-radius:999px;background:var(--pink);color:#fff;font:800 20px "M PLUS 1p","Noto Sans JP",sans-serif;cursor:pointer;box-shadow:0 8px 24px #ff3fd055;white-space:nowrap}
+.dactions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dEntryBtn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 36px;border:0;border-radius:999px;background:var(--pink);color:#fff;font:800 19px "M PLUS 1p","Noto Sans JP",sans-serif;cursor:pointer;box-shadow:0 8px 24px #ff3fd055;white-space:nowrap}
 .dEntryBtn:hover{filter:brightness(1.08)}
 .dEntryBtn.off,.dEntryBtn:disabled{background:var(--panel2);color:var(--muted);box-shadow:none;cursor:not-allowed;font-size:16px}
-.dshare .pf-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.dshare .pf-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start}
 .dshare .pf-btn{min-height:44px;padding:8px 16px;border-radius:12px;font-weight:700}
-.dright .dstat{justify-self:end}
-.dright .dback{margin:0!important}
+.dmeta{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dmeta .dback{margin:0!important}
 .ddivide{border:0;border-top:2px solid var(--line);margin:2px 0 18px}
 .dgrid.dstack{grid-template-columns:minmax(0,1fr)!important}
 .dgrid.dstack .dlinks{margin-top:12px}
 @media(max-width:760px){
-  .dhead{grid-template-columns:minmax(0,1fr)}
-  .dright{justify-items:start;text-align:left}
-  .dtoprow{justify-content:flex-start;width:100%}
+  .dtitleRow{flex-direction:column;align-items:flex-start;gap:6px}
   #dEntryTop{flex:1 1 100%}
   .dEntryBtn{width:100%}
-  .dshare .pf-row{justify-content:flex-start}
-  .dright .dstat{justify-self:start}
+  .dmeta{margin-left:0}
 }
 </style>
 </head>
@@ -775,27 +763,25 @@ footer span{background:none;padding:0}
   <section class="page" id="events" aria-label="イベント情報">
     <h2 class="st"><span class="ic" style="--c:var(--cyan)"></span>イベント情報</h2>
     <div class="filter st" role="search">
-      <label class="sbox ksel"><span class="lb">種類</span><select id="fk" aria-label="定期・単発で絞り込み"></select></label>
-      <label class="sbox ksel"><span class="lb">対象</span><select id="ft" aria-label="対象で絞り込み"><option value="">すべて</option><option value="anyone">だれでも</option><option value="streamer">配信者限定</option></select></label>
-      <details class="searchbox" id="searchbox">
-        <summary>🔍 検索する</summary>
-        <div class="searchbody">
-          <label class="sbox"><span class="lb">検索</span><input id="q" type="search" placeholder="ゲーム名・イベント名で検索" autocomplete="off"></label>
-          <div class="dfilter">
-            <label class="sbox ysel"><span class="lb">年</span><select id="fy" aria-label="年で絞り込み"></select></label>
-            <label class="sbox dsel"><span class="lb">日付</span><input id="fd1" type="date" aria-label="この日から"><span class="til">〜</span><input id="fd2" type="date" aria-label="この日まで"></label>
-            <label class="pcheck"><input type="checkbox" id="fpast"><span>終了したイベントも表示</span></label>
-            <button type="button" class="tbtn" id="fclear">条件をクリア</button>
-          </div>
-        </div>
-      </details>
+      <label class="sbox gsel"><span class="lb">ゲーム</span><select id="fg" aria-label="ゲームで絞り込み"></select></label>
+      <label class="sbox ksel"><span class="lb">形式</span><select id="fk" aria-label="形式で絞り込み"></select></label>
+      <label class="sbox ksel"><span class="lb">対象</span><select id="ft" aria-label="対象で絞り込み"></select></label>
+      <label class="sbox"><span class="lb">検索</span><input id="q" type="search" placeholder="イベント名・内容・日付で検索" autocomplete="off"></label>
+      <div class="dfilter">
+        <label class="sbox ysel"><span class="lb">年</span><select id="fy" aria-label="年で絞り込み"></select></label>
+        <label class="sbox dsel"><span class="lb">日付</span><input id="fd1" type="date" aria-label="この日から"><span class="til">〜</span><input id="fd2" type="date" aria-label="この日まで"></label>
+        <label class="pcheck"><input type="checkbox" id="fpast"><span>終了したイベントも表示</span></label>
+        <button type="button" class="tbtn" id="fclear">条件をクリア</button>
+      </div>
     </div>
-    <details class="legend st" id="legend"><summary>📖 イベントの見かた（定期／単発）</summary>
+    <details class="legend st" id="legend"><summary>📖 ジャンルの見かた（4つのジャンル）</summary>
       <dl>
-        <dt><span class="tg sub">定期</span></dt><dd>月2回、第1・3土曜日 20:00〜22:00。カジュアルなマルチゲームで、みんなで集まって遊ぶ回です。エントリーはボタンを押すだけです</dd>
-        <dt><span class="tg sub main">単発</span></dt><dd>不定期開催。FPSの大会や、GTA・ARKのようなサーバーゲームなど、そのときどきの企画です</dd>
+        <dt><span class="kd g1">賞金大会</span></dt><dd>年3回だけ（VALORANT／Apex／OW）。<b>18歳以上のみ</b>。チームエントリーのみ・先着順。賞金・賞品・MVP表彰があるのはこのジャンルだけ。運営関係者は参加できません</dd>
+        <dt><span class="kd g2">ゆるカスタム</span></dt><dd>エントリー制のカスタム。チームエントリーのみ・先着順。賞品・表彰はなし。月ごとに参加できるランク帯が変わります（SHUFFLE系だけはひとりでエントリーOK）</dd>
+        <dt><span class="kd g3">交流会／祭り</span></dt><dd>申込不要・当日参加OKが基本。途中参加・途中抜けOK、ひとり参加大歓迎。順位や勝敗は付けません</dd>
+        <dt><span class="who g4">🎥 配信者オンリー</span></dt><dd>配信活動をしている人が対象（配信者枠＋一般枠のMIXもあり）。ほかのジャンルと重なる区分で、大会・カスタムの形ならチームエントリーのみ・先着順。賞金が出る回は賞金大会のルールになります</dd>
       </dl>
-      <p class="note">対象は「だれでも」と「配信者限定」の2つです。ゲーム自体に年齢制限がある場合は、そのタイトルには参加できません（各イベントの応募条件を確認してください）。</p>
+      <p class="note">⚠ 賞金大会は18歳以上のみ。それ以外のジャンルは全年齢OKですが、ゲーム自体に年齢制限がある場合はそのタイトルには参加できません（18歳未満の方は「18歳未満」ロールを付けてください）。<br>「定期」は月2回（第1・3土曜日）のカジュアルなマルチゲーム、「単発」は不定期のFPS大会やサーバーゲームです。</p>
     </details>
     <div class="evtools st"><button type="button" class="tbtn" id="openAll">すべて開く</button><button type="button" class="tbtn" id="closeAll">すべて閉じる</button><button type="button" class="tbtn" id="openNext">NEXTだけ開く</button></div>
     <div class="months st" id="months" style="animation-delay:.08s"></div>
@@ -1042,7 +1028,7 @@ const GLIST = ["VALORANT", "OW", "Apex"];
 /* 「2026-12-01 21:00」→「12/1 21:00」（運営募集の期間を短く出す） */
 const md = v => { const m = String(v || "").match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T](\d{1,2}:\d{2}))?/); return m ? `${+m[2]}/${+m[3]}${m[4] ? " " + m[4] : ""}` : String(v || ""); };
 EV.forEach((e) => e.games.forEach((g) => { if (!GLIST.includes(g)) GLIST.push(g); }));
-let fPast = false, fK = "", fT = "", fQ = "", fY = "", fD1 = "", fD2 = "";
+let fPast = false, fGame = "", fK = "", fT = "", fQ = "", fY = "", fD1 = "", fD2 = "";
 // 日付がないイベント（日程調整中）は、その月が期間に重なっていれば表示する
 const monthEnd = (m) => { const [y, mo] = m.split("-").map(Number); return `${m}-${String(new Date(y, mo, 0).getDate()).padStart(2, "0")}`; };
 const inRange = (e) => {
@@ -1050,17 +1036,17 @@ const inRange = (e) => {
   const from = e.d || `${e.month}-01`, to = e.d || monthEnd(e.month);
   return (!fD1 || to >= fD1) && (!fD2 || from <= fD2);
 };
-/* 対象は2択：シートの「配信者だけ」だけが配信者限定、それ以外（誰でも／配信者と一般／空欄）はだれでも */
-const whoCat = (e) => /配信者だけ|配信者限定/.test(e.who || "") ? "streamer" : "anyone";
-const qText = (e) => [e.name, e.detail, e.games.join(" "), e.kind, e.who, whoCat(e) === "streamer" ? "配信者限定" : "だれでも 誰でも", e.date, e.type, e.d, e.d && e.d.replace(/-0?/g, "/"), e.month, e.month && e.month.replace("-", "年") + "月", e.month && (+e.month.slice(5)) + "月"].join(" ").toLowerCase();
-const filtering = () => !!(fK || fT || fQ || fY || fD1 || fD2);
+const qText = (e) => [e.name, e.detail, e.games.join(" "), e.kind, e.who, e.date, e.type, e.d, e.d && e.d.replace(/-0?/g, "/"), e.month, e.month && e.month.replace("-", "年") + "月", e.month && (+e.month.slice(5)) + "月"].join(" ").toLowerCase();
+const filtering = () => !!(fGame || fK || fT || fQ || fY || fD1 || fD2);
 // 「2月」「2027年2月」は月で探す（「12月」に当たらないように）
 const qMonth = (e) => { const m = /^(?:(\d{4})\s*年\s*)?(\d{1,2})\s*月$/.exec(fQ); if (!m) return null; return (!m[1] || e.month.startsWith(m[1])) && +e.month.slice(5) === +m[2]; };
-const match = (e) => (fPast || !e.ended) && (!fK || e.type === fK || (fK === "単発" && e.type === "メイン")) && (!fT || whoCat(e) === fT) && (!fY || e.month.startsWith(fY)) && inRange(e) && (!fQ || (qMonth(e) ?? qText(e).includes(fQ)));
+const match = (e) => (fPast || !e.ended) && (!fGame || e.games.includes(fGame)) && (!fK || e.kind === fK) && (!fT || e.who === fT) && (!fY || e.month.startsWith(fY)) && inRange(e) && (!fQ || (qMonth(e) ?? qText(e).includes(fQ)));
 // 「〜サブタイトル〜」は、入りきらないときだけまるごと次の行へ
 const nameHtml = (n) => { const m = /^(.*?)\s*([〜～~].*[〜～~])\s*$/.exec(n || ""); return m && m[1] ? `${esc(m[1])} <span class="sub">${esc(m[2])}</span>` : esc(n); };
-/* 対象チップは配信者限定のときだけ出す（だれでもは表示なし） */
-const kindChips = (e) => whoCat(e) === "streamer" ? `<span class="who" title="対象：配信者限定">🎥 配信者限定</span>` : "";
+/* ジャンル：1 賞金大会／2 ゆるカスタム／3 交流会・祭り／4 配信者オンリー（対象で分けた区分。ほかのジャンルと重なる） */
+const genreNo = (k) => /賞金/.test(k || "") ? 1 : /カスタム/.test(k || "") ? 2 : /交流|祭/.test(k || "") ? 3 : 0;
+const WHO_LABEL = { "配信者だけ": "🎥 配信者オンリー", "配信者と一般": "🎥 配信者オンリー（MIX：配信者枠＋一般枠）" };
+const kindChips = (e) => (e.kind ? `<span class="kd g${genreNo(e.kind)}">${esc(e.kind)}</span>` : "") + (e.who && e.who !== "誰でも" ? `<span class="who g4" title="ジャンル4：配信者オンリー">${esc(WHO_LABEL[e.who] || e.who)}</span>` : "");
 const typeChip = (e) => `<span class="tg sub ${e.type === "単発" || e.type === "メイン" ? "main" : ""}" title="定期／単発">${esc(e.type)}</span>`;
 const renderMonths = () => {
 // 日付順（日付のないイベントはその月の最後）
@@ -1090,23 +1076,31 @@ const monthHtml = (m) => {
 const withYears = (ms) => { let last = ""; return ms.map((m) => { const y = m.slice(0, 4), h = y !== last ? `<h3 class="yhead">${y}</h3>` : ""; last = y; return h + monthHtml(m); }).join(""); };
 // 終了したイベントはふだん出さない（「終了したイベントも表示」をオンにしたときだけ）
 $("#months").innerHTML = withYears(months);
-if (!SHOWN.length) $("#months").innerHTML = `<div class="empty"><b>NO EVENT</b>条件に合うイベントが見つかりませんでした。${fPast ? "" : "<br><small>終了したイベントは「終了したイベントも表示」で見られます。</small>"}</div>`;
-$("#invite").innerHTML = `<div class="invc" style="--c:var(--violet)">
-  <div class="invt"><p class="invh">あなたの好きなゲームで、イベントを開催してみませんか？</p>
+if (!SHOWN.length) $("#months").innerHTML = `<div class="empty"><b>NO EVENT</b>${fGame ? esc(fGame) + " のこれからのイベントは、まだ予定されていません。" : "条件に合うイベントが見つかりませんでした。"}${fPast ? "" : "<br><small>終了したイベントは「終了したイベントも表示」で見られます。</small>"}</div>`;
+const g = fGame;
+$("#invite").innerHTML = `<div class="invc" style="--c:${GC[g] || "var(--violet)"}">
+  <div class="invt"><p class="invh">${g ? `<span class="gm">${esc(g)}</span> のイベントを開催してみませんか？` : "あなたの好きなゲームで、イベントを開催してみませんか？"}</p>
   <p class="invs">PGは、ゲームイベントの企画・運営・参加が気軽にできるコミュニティです。「こんな大会やりたい」「この企画を一緒にやりたい」など、Discordサーバーで気軽に相談してください。</p></div>
   ${L.discord.url ? `<a class="btn"${ext(L.discord.url)}>Discordサーバーで相談する</a>` : ""}</div>`;
 };
-// トップ：遊んでいるゲームのプルダウン。選ぶと統合検索にゲーム名を入れてイベント情報へ
+$("#fg").innerHTML = `<option value="">すべてのゲーム</option>` + GLIST.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+$("#fg").addEventListener("change", (ev) => { fGame = ev.target.value; renderMonths(); });
+// トップ：遊んでいるゲームのプルダウン。選ぶとそのゲームで絞り込んだイベント情報へ
 $("#gpick").innerHTML = `<option value="">ゲームを選んでイベントを見る（${GLIST.length}タイトル）</option>` + GLIST.map((g) => (() => { const n = EV.filter((e) => e.games.includes(g)).length; return `<option value="${esc(g)}">${esc(g)}${n ? `（${n}件）` : ""}</option>`; })()).join("");
 $("#gpick").addEventListener("change", (ev) => {
   const g = ev.target.value; if (!g) return;
-  fQ = g.trim().toLowerCase(); $("#q").value = g; $("#searchbox").open = true; renderMonths();
+  fGame = g; $("#fg").value = g; renderMonths();
   ev.target.value = "";
   location.hash = "#events";
 });
 $("#fpast").addEventListener("change", (ev) => { fPast = ev.target.checked; renderMonths(); });
-/* 種類は定期／単発の2つ（シートの旧「メイン」は単発として扱う）。対象はHTML側でだれでも／配信者限定の2択 */
-$("#fk").innerHTML = `<option value="">すべて</option><option value="定期">定期</option><option value="単発">単発</option>`;
+/* 形式・対象の選択肢は、シートに実在する値から作る（ジャンルが変わってもサイトの改修はいらない）。
+   よく使う値はこの順で先頭に、それ以外の値は後ろに名前順で並べる */
+const KIND_ORDER = ["賞金大会", "ゆるカスタム", "交流会／祭り", "交流会・祭り"], WHO_ORDER = ["誰でも", "配信者だけ", "配信者と一般"];
+const optList = (vals, order) => [...new Set(vals.filter(Boolean))].sort((a, b) => { const ia = order.indexOf(a), ib = order.indexOf(b); return ia !== ib ? (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) : a.localeCompare(b, "ja"); });
+const fillSel = (sel, vals, order, label = (v) => v) => { $(sel).innerHTML = `<option value="">すべて</option>` + optList(vals, order).map((v) => `<option value="${esc(v)}">${esc(label(v))}</option>`).join(""); };
+fillSel("#fk", EV.map((e) => e.kind), KIND_ORDER);
+fillSel("#ft", EV.map((e) => e.who), WHO_ORDER, (v) => ({ "配信者だけ": "配信者オンリー（配信者だけ）", "配信者と一般": "配信者オンリーMIX（配信者と一般）" })[v] || v);
 $("#fk").addEventListener("change", (ev) => { fK = ev.target.value; renderMonths(); });
 $("#ft").addEventListener("change", (ev) => { fT = ev.target.value; renderMonths(); });
 $("#q").addEventListener("input", (ev) => { fQ = ev.target.value.trim().toLowerCase(); renderMonths(); });
@@ -1116,9 +1110,10 @@ $("#fy").addEventListener("change", (ev) => { fY = ev.target.value; renderMonths
 $("#fd1").addEventListener("change", (ev) => { fD1 = ev.target.value; renderMonths(); });
 $("#fd2").addEventListener("change", (ev) => { fD2 = ev.target.value; renderMonths(); });
 $("#fclear").addEventListener("click", () => {
-  fK = fT = fQ = fY = fD1 = fD2 = "";
+  fGame = fK = fT = fQ = fY = fD1 = fD2 = "";
   $("#fk").value = ""; $("#ft").value = ""; fPast = false; $("#fpast").checked = false;
   $("#q").value = ""; $("#fy").value = ""; $("#fd1").value = ""; $("#fd2").value = "";
+  $("#fg").value = "";
   renderMonths();
 });
 renderMonths();
@@ -1141,15 +1136,18 @@ const renderDetail = (e) => {
   $("#detailBody").innerHTML = `
     ${e.image ? `<figure class="dimg st" style="--c:${GC[e.game] || "var(--violet)"}"><img src="${esc(e.image)}" alt="${esc(e.name)}" loading="lazy" onerror="this.parentNode.remove()"></figure>` : ""}
     <div class="dhead st" style="--c:${GC[e.game] || "var(--violet)"}">
-      <div class="dleft">
+      <div class="dtitleRow">
         <h2 class="dname">${nameHtml(e.name)}</h2>
-        <div class="dtags">${kindChips(e)}${gameChips(e)}${typeChip(e)}${tentChip(e)}${e === nextEv ? '<span class="nx">NEXT</span>' : ""}</div>
+        <p class="ddate">${esc(e.date)}</p>
       </div>
-      <div class="dright">
-        <div class="dtoprow"><p class="ddate">${esc(e.date)}</p><div id="dEntryTop"></div></div>
+      <div class="dtags">${kindChips(e)}${gameChips(e)}${typeChip(e)}${tentChip(e)}${e === nextEv ? '<span class="nx">NEXT</span>' : ""}</div>
+      <div class="dactions">
+        <div id="dEntryTop"></div>
         <div id="dShareTop" class="dshare"></div>
-        <div class="dstat"><span class="lb">募集状況</span>${stChip(e.status || "調整中")}</div>
-        <a class="back dback" href="#events">◀ イベント一覧へ</a>
+        <div class="dmeta">
+          <div class="dstat"><span class="lb">募集状況</span>${stChip(e.status || "調整中")}</div>
+          <a class="back dback" href="#events">◀ イベント一覧へ</a>
+        </div>
       </div>
     </div>
     <hr class="ddivide">
