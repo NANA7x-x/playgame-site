@@ -47,7 +47,14 @@
 .pf-chip.paid{border-color:#ffd84a;color:#ffd84a}.pf-chip.free{border-color:var(--mint);color:var(--mint)}
 .pf-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .pf-board article{display:grid;gap:6px;align-content:start}.pickup{margin:22px 0 0}.pickup .pf-board article{border-color:#ffd84a}
-.pf-hide{display:none!important}`;
+.pf-hide{display:none!important}
+.pf-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#05030acc}
+.pf-modal[hidden]{display:none}
+.pf-dialog{width:min(680px,100%);max-height:min(88vh,900px);overflow:auto}
+.pf-dialog .pf{margin:0}
+.pf-dialog .card{margin:0}
+.pf-dialog-head{display:flex;justify-content:flex-end;margin:0 0 8px}
+.pf-close{min-height:40px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer}`;
   document.head.appendChild(css);
 
   /* ---------- HPの窓口（Apps Script）へ ---------- */
@@ -177,26 +184,86 @@
   }
 
   /* ---------- イベント詳細：エントリー・運営募集・気になる・シェア ---------- */
-  /* 詳細ページ上部の大きな「エントリーする」ボタン（手書きメモ配置）。
-     押すと下のエントリー欄へ移動する。募集の状態で文言を変える。 */
+  /* エントリーは詳細ページ上部の大きなボタンで完結させる。
+     入力が必要なイベントだけ、ボタンを押したときにその場で入力欄を開く。 */
+  const myEntry = (e) => me ? (me.rows || []).find((r) => r.type === "entry" && sameEv(r, e) && !/取り消し|できない/.test(r.state)) : null;
+  const myTeamOf = (e) => me ? (me.teams || []).find((t) => sameEv(t, e)) : null;
+  const entryFields = (e) => isTeam(e) ? (memberFields(e).length ? memberFields(e) : soloFields(e)) : soloFields(e);
+  const canDirectEntry = (e) => entryPhase(e) === "open" && !!GW && !!me && me.member && !myEntry(e) && !myTeamOf(e) && soloOk(e) && !entryFields(e).length && !isPrize(e);
   function entryTopBtn(e) {
     const ph = entryPhase(e);
-    if (ph === "open") return `<button type="button" class="dEntryBtn" data-act="gotoEntry">${full(e) ? "キャンセル待ちで申し込む" : "エントリーする"}</button>`;
     if (ph === "closed") return `<button type="button" class="dEntryBtn off" disabled>募集は締め切りました</button>`;
     if (ph === "before") return `<button type="button" class="dEntryBtn off" disabled>募集前</button>`;
-    return `<button type="button" class="dEntryBtn off" disabled>申込不要</button>`;
+    if (ph !== "open") return `<button type="button" class="dEntryBtn off" disabled>申込不要</button>`;
+    if (!GW) return `<button type="button" class="dEntryBtn off" disabled>エントリー準備中</button>`;
+    if (!me) return `<button type="button" class="dEntryBtn" data-act="loginEntry">Discordでログインしてエントリー</button>`;
+    if (!me.member) return `<button type="button" class="dEntryBtn" data-act="openEntry">サーバー参加が必要です</button>`;
+    if (myEntry(e)) return `<button type="button" class="dEntryBtn" data-act="gotoMy">エントリー済み</button>`;
+    if (myTeamOf(e)) return `<button type="button" class="dEntryBtn" data-act="gotoMy">チーム参加中</button>`;
+    return `<button type="button" class="dEntryBtn" data-act="${canDirectEntry(e) ? "directEntry" : "openEntry"}">${full(e) ? "キャンセル待ちで申し込む" : "エントリーする"}</button>`;
+  }
+  function ensureEntryModal() {
+    let modal = $("[data-entry-modal]");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.className = "pf-modal";
+    modal.dataset.entryModal = "1";
+    modal.hidden = true;
+    modal.innerHTML = `<div class="pf-dialog" role="dialog" aria-modal="true" aria-label="エントリー">
+      <div class="pf-dialog-head"><button type="button" class="pf-close" data-act="closeEntry">閉じる</button></div>
+      <div class="pf" data-entry-panel></div></div>`;
+    document.body.appendChild(modal);
+    bind(modal, null);
+    modal.addEventListener("click", (ev) => { if (ev.target === modal || ev.target.closest('a[href="#mypage"]')) closeEntryModal(); });
+    window.addEventListener("hashchange", closeEntryModal);
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !modal.hidden) closeEntryModal(); });
+    return modal;
+  }
+  function openEntryModal(e, joinCode = "") {
+    const modal = ensureEntryModal(), panel = modal.querySelector("[data-entry-panel]");
+    modal._ev = e;
+    panel.innerHTML = entryCard(e);
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    const jf = panel.querySelector('form[data-form="teamJoin"]');
+    if (joinCode && jf) jf.code.value = joinCode;
+    const focus = panel.querySelector("input, button:not([disabled])") || modal.querySelector("[data-act='closeEntry']");
+    if (focus) focus.focus();
+  }
+  function closeEntryModal() {
+    const modal = $("[data-entry-modal]");
+    if (modal) modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+  async function directEntry(e, btn) {
+    const wait = full(e);
+    if (!confirm(`${e.name}に${wait ? "キャンセル待ちで" : ""}エントリーしますか？\nエントリーは先着順です。キャンセルは当日開始3時間前までです。`)) return;
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "送信中…";
+    const out = await call("entry", { sid: e.sid, name: e.name, date: raw(e)["日付"] || e.d || "", fields: [], adult: false });
+    if (!out || !out.ok) {
+      btn.disabled = false;
+      btn.textContent = label;
+      if (out && out.notMember) { await loadMe(); rerender(); }
+      return alert((out && out.error) || "送れませんでした");
+    }
+    alert(wait ? "キャンセル待ちで受け付けました！運営のBOTが確認すると、マイページの状態が変わります。" : "エントリーを受け付けました！運営のBOTが確認すると、マイページの状態が変わります。");
+    await loadMe();
+    rerender();
   }
   function detail(e, el) {
     if (!el) return;
-    el.innerHTML = `<div class="pf" id="dEntryCard">${entryCard(e)}${staffCard(e)}</div>`;
+    const staff = staffCard(e);
+    el.innerHTML = staff ? `<div class="pf">${staff}</div>` : "";
     const top = $("#dEntryTop"), share = $("#dShareTop");
     if (top) top.innerHTML = entryTopBtn(e);
     if (share) share.innerHTML = `<div class="pf-row"><span class="pf-note">📣 広める（リンクシェア）</span>${likeBtn(e)}${shareBtns(e)}</div>`;
     [top, share].forEach((x) => { if (!x) return; x._ev = e; if (!x.dataset.bound) { x.dataset.bound = "1"; bind(x, null); } });
-    const fill = sessionStorage.getItem("pg-join-fill"), jf = el.querySelector('form[data-form="teamJoin"]');
-    if (fill && jf) { jf.code.value = fill; sessionStorage.removeItem("pg-join-fill"); jf.scrollIntoView({ block: "center" }); }
     if (!el.dataset.bound) { el.dataset.bound = "1"; bind(el, null); }
     el._ev = e;
+    const fill = sessionStorage.getItem("pg-join-fill");
+    if (fill) { sessionStorage.removeItem("pg-join-fill"); openEntryModal(e, fill); }
   }
   function entryCard(e) {
     const ph = entryPhase(e), st = stOf(e);
@@ -209,14 +276,14 @@
     if (!GW) return `<div class="card st">${head}<p>HPからのエントリーは準備中です。PGのDiscordの告知から申し込んでください。</p></div>`;
     if (!me) return `<div class="card st">${head}${loginBox("エントリーにはDiscordでのログインが必要です。")}${rules}</div>`;
     if (!me.member) return `<div class="card st">${head}${notMember()}</div>`;
-    const mine = (me.rows || []).filter((r) => r.type === "entry" && sameEv(r, e) && !/取り消し|できない/.test(r.state));
-    const myTeam = (me.teams || []).find((t) => sameEv(t, e));
-    if (mine.length) return `<div class="card st">${head}<p>エントリー済みです：<span class="pf-st ${stateClass(mine[0].state)}">${esc(mine[0].state)}</span></p><a class="pf-btn" href="#mypage">マイページで確認・キャンセル</a></div>`;
+    const mine = myEntry(e);
+    const myTeam = myTeamOf(e);
+    if (mine) return `<div class="card st">${head}<p>エントリー済みです：<span class="pf-st ${stateClass(mine.state)}">${esc(mine.state)}</span></p><a class="pf-btn" href="#mypage">マイページで確認・キャンセル</a></div>`;
     if (myTeam) return `<div class="card st">${head}<p>チーム「${esc(myTeam.team || "名前なし")}」に参加中（${myTeam.members.length}／${myTeam.min}人）。</p><a class="pf-btn main" href="#mypage">チームを確認する</a></div>`;
     const wait = full(e) ? `<div class="pf-msg ng">定員に達したため募集を終了しました。いまからの申し込みは<b>キャンセル待ち</b>になります（繰り上がる場合は運営から連絡します）。</div>` : "";
     const user = `<div class="pf-user">${me.user.avatar ? `<img src="${esc(me.user.avatar)}" alt="">` : ""}<span>${esc(me.user.name)} でログイン中</span></div>`;
     let forms = "";
-    if (soloOk(e)) forms += `<form data-form="solo"><b>${isShuffle(e) ? "ひとりでエントリー（締切後に運営がチームを組みます）" : "エントリー"}</b>${inputs(isTeam(e) ? memberFields(e).length ? memberFields(e) : soloFields(e) : soloFields(e), "fx_s")}${adult(e)}
+    if (soloOk(e)) forms += `<form data-form="solo"><b>${isShuffle(e) ? "ひとりでエントリー（締切後に運営がチームを組みます）" : "エントリー"}</b>${inputs(entryFields(e), "fx_s")}${adult(e)}
       <button class="pf-btn main">${full(e) ? "キャンセル待ちで申し込む" : isRegular(e) ? "エントリーします" : "エントリーする"}</button><div data-msg></div></form>`;
     if (isTeam(e) && !isShuffle(e)) {
       const l = limits(e);
@@ -248,10 +315,13 @@
       const e = cur();
       const b = ev.target.closest("[data-act]"); if (!b) return;
       const act = b.dataset.act;
-      if (act === "gotoEntry") { const t = $("#dEntryCard"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-      if (act === "login") return login(location.hash);
-      if (act === "logout") return logout();
-      if (act === "recheck") { await loadMe(); return rerender(); }
+      if (act === "openEntry" && e) return openEntryModal(e);
+      if (act === "closeEntry") return closeEntryModal();
+      if (act === "directEntry" && e) return directEntry(e, b);
+      if (act === "gotoMy") { closeEntryModal(); location.hash = "#mypage"; return; }
+      if (act === "login" || act === "loginEntry") return login(location.hash);
+      if (act === "logout") { closeEntryModal(); return logout(); }
+      if (act === "recheck") { closeEntryModal(); await loadMe(); return rerender(); }
       if (act === "like" && e) return toggleLike(e, b);
       if (act === "copy") { try { await navigator.clipboard.writeText(b.dataset.url); b.textContent = "✅ コピーしました"; } catch (er) { prompt("このリンクをコピーしてください", b.dataset.url); } return; }
       if (act === "cancel") {
@@ -282,10 +352,10 @@
       if (kind === "teamJoin") out = await call("teamJoin", { code: f.code.value.trim().toUpperCase(), memberFields: pairs(f, "fx_m"), adult: ad });
       if (kind === "staff") out = await call("staff", { ...evKey, roles: [...f.querySelectorAll('[name="role"]:checked')].map((x) => x.value), note: f.note.value });
       btn.disabled = false;
-      if (!out || !out.ok) { if (out && out.notMember) { await loadMe(); return rerender(); } return msg(out$, esc((out && out.error) || "送れませんでした")); }
-      if (kind === "teamCreate") { sessionStorage.setItem("pg-new-team", out.code); location.hash = "#mypage"; }
+      if (!out || !out.ok) { if (out && out.notMember) { closeEntryModal(); await loadMe(); return rerender(); } return msg(out$, esc((out && out.error) || "送れませんでした")); }
+      if (kind === "teamCreate") { closeEntryModal(); sessionStorage.setItem("pg-new-team", out.code); location.hash = "#mypage"; }
       msg(out$, kind === "staff" ? "応募を受け付けました！運営から連絡します。" : "受け付けました！運営のBOTが確認すると、マイページの状態が変わります。", true);
-      await loadMe(); setTimeout(rerender, 1200);
+      await loadMe(); setTimeout(() => { closeEntryModal(); rerender(); }, 1200);
     });
   }
 
@@ -326,7 +396,7 @@
     bindOnce(el);
     if (join) openJoin(join, el.querySelector("[data-joinmsg]"));
   }
-  /** 招待コード → そのチームのイベントのページで、コードを入れた状態の「チームに入る」を開く */
+  /** 招待コード → そのチームのイベントのページで、コードを入れた状態のエントリー欄を開く */
   async function openJoin(code, box) {
     const out = await call("teamInfo", { code });
     if (!out.ok) { if (box) box.innerHTML = `<div class="pf-msg ng">${esc(out.error)}</div>`; return; }
