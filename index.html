@@ -659,7 +659,7 @@ footer span{background:none;padding:0}
 
 /* ---------- イベント詳細：上部の配置（2026-12-16 見直し） ----------
    1行目にイベント名と日付、その下にタグ、さらに下にボタンを横一列に並べる。
-   区切り線の下は概要・ルール・応募／募集条件を縦に。 */
+   区切り線の下はイベント概要1枚に、ルールと参加・応募条件も項目として統合。 */
 .dhead{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .dtitleRow{display:flex;align-items:baseline;justify-content:space-between;gap:8px 28px;flex-wrap:wrap}
 .dhead h2.dname{margin:0}
@@ -676,6 +676,8 @@ footer span{background:none;padding:0}
 .ddivide{border:0;border-top:2px solid var(--line);margin:2px 0 18px}
 .dgrid.dstack{grid-template-columns:minmax(0,1fr)!important}
 .dgrid.dstack .dlinks{margin-top:12px}
+.dgrid .dsub{margin:24px 0 10px;padding-top:18px;border-top:1px solid var(--line);font-size:17px;line-height:1.5}
+.dgrid .dl + .dcondSpec{margin-top:14px}
 @media(max-width:760px){
   .dtitleRow{flex-direction:column;align-items:flex-start;gap:6px}
   #dEntryTop{flex:1 1 100%}
@@ -1155,11 +1157,11 @@ const renderDetail = (e) => {
     <div class="dgrid dstack">
       <div class="card st c-ov" style="animation-delay:.06s"><h3>イベント概要</h3><dl class="spec">
         ${row("ゲーム", esc(e.games.join("／") || "—"))}${row("内容", rich(e.detail))}${row("定員", esc(e.capacity || ""))}${row("備考", e.note ? rich(e.note) : "")}
-      </dl>${(e.links || []).some((l) => l.url) ? `<div class="dlinks">${(e.links || []).filter((l) => l.url).map((l) => `<a class="btn"${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>` : ""}</div>
-      ${e.rules && e.rules.length ? `<div class="card st c-rl" style="animation-delay:.12s"><h3>ルール</h3>${list(e.rules)}</div>` : ""}
-      <div class="card st c-ap" style="animation-delay:.18s"><h3>応募・募集条件</h3>
+      </dl>${(e.links || []).some((l) => l.url) ? `<div class="dlinks">${(e.links || []).filter((l) => l.url).map((l) => `<a class="btn"${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>` : ""}
+      ${e.rules && e.rules.length ? `<h4 class="dsub">ルール</h4>${list(e.rules)}` : ""}
+      <h4 class="dsub">参加・応募条件</h4>
         ${e.conditions && e.conditions.length ? list(e.conditions) : ""}
-        <dl class="spec">
+        <dl class="spec dcondSpec">
         ${row("募集状況", stChip(e.status || "調整中"))}${row("募集期間", esc((e.period || "").replace(/\s*[-〜～~]\s*(?=\d{4}\/)/, " 〜 ")))}${row("参加方法", esc(e.apply || ""))}${(e.staffRoles || e.staffOpen) ? row("運営スタッフ募集", esc([e.staffRoles, (e.staffOpen || e.staffClose) ? `募集期間：${md(e.staffOpen)}〜${md(e.staffClose)}` : "", "このページの下の「運営スタッフ募集」から応募できます（Discordでログイン）"].filter(Boolean).join("　"))) : ""}${row("配信について", '<a href="#guide">参加する皆さまへの注意事項 ▶</a>')}
         </dl></div>
     </div>
