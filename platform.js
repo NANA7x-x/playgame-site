@@ -132,7 +132,8 @@
   const fieldsOf = (t) => String(t || "").split(/\s*[／\n]\s*/).map((s) => s.trim()).filter(Boolean).slice(0, 5).map((l) => ({ label: l.slice(0, 45), req: !/[（(]任意[)）]/.test(l) }));
   const teamFields = (e) => { const f = fieldsOf(raw(e)["入力項目"]); return (f.length ? f : [{ label: "チーム名", req: true }, { label: "ひとこと（任意）", req: false }]).filter((x) => !/チーム名|部隊名/.test(x.label)); };
   const memberFields = (e) => fieldsOf(raw(e)["メンバー項目"]);
-  const soloFields = (e) => { const f = fieldsOf(raw(e)["入力項目"]); return f.length ? f : [{ label: "ゲーム内ID", req: true }, { label: "ランク（任意）", req: false }]; };
+  const isRegular = (e) => (e.type || raw(e)["種類"] || "") === "定期";
+  const soloFields = (e) => { if (isRegular(e)) return []; const f = fieldsOf(raw(e)["入力項目"]); return f.length ? f : [{ label: "ゲーム内ID", req: true }, { label: "ランク（任意）", req: false }]; };
   const jst = (t, end) => { const m = String(t || "").normalize("NFKC").match(/(\d{4})\D(\d{1,2})\D(\d{1,2})(?:\D+(\d{1,2}):(\d{2}))?/); if (!m) return null;
     return m[4] != null ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5]) : Date.UTC(+m[1], +m[2] - 1, +m[3] + (end ? 1 : 0), -9); };
   const startAt = (e) => { const t = String(raw(e)["開始時刻"] || "").match(/(\d{1,2}):(\d{2})/); return jst((e.d || "") + (t ? ` ${t[1]}:${t[2]}` : ""), false); };
@@ -208,7 +209,7 @@
     const user = `<div class="pf-user">${me.user.avatar ? `<img src="${esc(me.user.avatar)}" alt="">` : ""}<span>${esc(me.user.name)} でログイン中</span></div>`;
     let forms = "";
     if (soloOk(e)) forms += `<form data-form="solo"><b>${isShuffle(e) ? "ひとりでエントリー（締切後に運営がチームを組みます）" : "エントリー"}</b>${inputs(isTeam(e) ? memberFields(e).length ? memberFields(e) : soloFields(e) : soloFields(e), "fx_s")}${adult(e)}
-      <button class="pf-btn main">${full(e) ? "キャンセル待ちで申し込む" : "エントリーする"}</button><div data-msg></div></form>`;
+      <button class="pf-btn main">${full(e) ? "キャンセル待ちで申し込む" : isRegular(e) ? "エントリーします" : "エントリーする"}</button><div data-msg></div></form>`;
     if (isTeam(e) && !isShuffle(e)) {
       const l = limits(e);
       forms += `<form data-form="teamCreate"><b>🛡 チームを作る（リーダー）</b><p class="pf-note">チームエントリーのみ。チームを作ると招待コードが出るので、メンバーに送ってください。メンバー全員（${l.min}人${l.max > l.min ? `〜${l.max}人` : ""}）がそれぞれログインしてチームに入ると、リーダーがエントリーを送れます。</p>
