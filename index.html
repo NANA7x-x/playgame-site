@@ -610,6 +610,44 @@ footer span{background:none;padding:0}
   .hud{font-size:12.5px}
 }
 @media (prefers-reduced-motion: reduce){.tk{animation:none}}
+
+/* ---------- トップ再配置（2026-12-16 手書きメモ） ----------
+   左に大きくPGロゴ、その右にPGの説明、右上にハンバーガーメニュー。
+   ロゴの下にDiscord／Xのリンクボタン、その下にお知らせ（日付＋本文）。 */
+.bar .in{position:relative;flex-wrap:nowrap;min-height:62px}
+.menuBtn{margin-left:auto;flex:none;width:48px;height:48px;display:grid;place-content:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer}
+.menuBtn span{display:block;width:22px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+.menuBtn:hover{border-color:var(--pink)}
+.menuBtn[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.menuBtn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menuBtn[aria-expanded="true"] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+.bar nav{position:absolute;top:calc(100% + 8px);right:max(4vw,14px);z-index:41;display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;width:min(280px,calc(100vw - 28px));margin:0;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px #00000066}
+.bar nav[hidden]{display:none}
+.bar nav a{padding:12px 14px;border-radius:10px}
+.bar nav .themebtn{margin:6px 0 0;width:100%;min-height:46px;text-align:left;padding:10px 14px;font:700 14px "M PLUS 1p","Noto Sans JP",sans-serif;color:var(--ink)}
+.topHero{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.topLogo{display:block;width:100%;height:auto;filter:drop-shadow(0 0 26px #a24bea66)}
+.topBtns{margin-top:22px;flex-wrap:nowrap}
+.topBtns .btn{flex:1;justify-content:center;white-space:nowrap}
+.topDesc h2{background:none;border:0;box-shadow:none;padding:0;margin:0 0 16px;font-size:clamp(28px,3.6vw,40px)}
+.topDesc #aboutText p{font-size:17px;line-height:1.95;margin:0 0 14px;max-width:62ch}
+.topDesc .nextbox{margin-top:20px}
+.topDesc .gpick{margin-top:18px}
+.topNews{margin-top:clamp(40px,6vw,64px)}
+.topNews .sh{margin-bottom:14px}
+.topNews ul.news li{grid-template-columns:8em minmax(0,1fr) auto}
+.topSub{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:clamp(36px,5vw,56px)}
+.topSub .links{grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){
+  .bar nav{right:14px}
+  .topHero{grid-template-columns:minmax(0,1fr);gap:26px}
+  .topLogo{width:min(72vw,320px)}
+  .topBtns{max-width:420px}
+  .topDesc #aboutText p{font-size:16px}
+  .topNews ul.news li{grid-template-columns:6.8em minmax(0,1fr);gap:4px 14px}
+  .topNews ul.news .tg{grid-column:2}
+  .topSub{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -658,7 +696,8 @@ footer span{background:none;padding:0}
 <header class="bar" id="bar">
   <div class="in">
     <a class="brand px" href="#about"><img src="img/mark2.png" alt="">PLAY GAME</a>
-    <nav aria-label="メニュー" id="nav">
+    <button type="button" class="menuBtn" id="menuBtn" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+    <nav aria-label="メニュー" id="nav" hidden>
       <a href="#about" class="px">トップ</a>
       <a href="#events" class="px">イベント情報</a>
       <a href="#archive" class="px">過去のイベント</a>
@@ -667,28 +706,31 @@ footer span{background:none;padding:0}
       <a href="#board" class="px">掲示板</a>
       <a href="#partner" class="px">提携・宣伝</a>
       <a href="#mypage" class="px">マイページ</a>
+      <button type="button" class="themebtn" id="themeBtn" aria-label="ライトモードに切り替え" title="ライト／ダークの切り替え">☀ ライトモード</button>
     </nav>
-    <button type="button" class="themebtn" id="themeBtn" aria-label="ライトモードに切り替え" title="ライト／ダークの切り替え">☀</button>
   </div>
   <div class="ticker" aria-hidden="true"><div class="tk" id="tk"></div></div>
 </header>
 
 <main>
   <section class="page" id="about" aria-label="サーバー紹介">
-    <div class="about">
-      <div class="st aboutbox">
-        <h2><span class="ic"></span>プレイゲームとは</h2>
+    <div class="topHero">
+      <div class="topBrand st">
+        <img class="topLogo" src="img/mark2.png" alt="PG（PLAY GAME）">
+        <div class="row topBtns" id="aboutBtns"></div>
+      </div>
+      <div class="topDesc st" style="animation-delay:.08s">
+        <h2>プレイゲームとは</h2>
         <div id="aboutText"></div>
-        <label class="sbox gpick"><span class="lb">ゲーム</span><select id="gpick" aria-label="ゲームを選んでイベントを見る"></select></label>
-        <div class="row" id="aboutBtns"></div>
         <div class="nextbox" id="nextbox"></div>
+        <label class="sbox gpick"><span class="lb">ゲーム</span><select id="gpick" aria-label="ゲームを選んでイベントを見る"></select></label>
       </div>
     </div>
-    <div class="topgrid">
-      <div class="st" style="animation-delay:.15s">
-        <h3 class="sh"><span class="ic" style="--c:var(--violet)"></span>お知らせ</h3>
-        <ul class="news" id="newsList"></ul>
-      </div>
+    <div class="topNews st" style="animation-delay:.15s">
+      <h3 class="sh"><span class="ic" style="--c:var(--violet)"></span>お知らせ</h3>
+      <ul class="news" id="newsList"></ul>
+    </div>
+    <div class="topSub">
       <div class="st" style="animation-delay:.22s">
         <h3 class="sh"><span class="ic"></span>リンク</h3>
         <div class="links" id="linkList"></div>
@@ -942,7 +984,7 @@ const btn = (l, cls) => l.url ? `<a class="btn ${cls}"${ext(l.url)}>${esc(l.titl
 
 /* ---------- render content ---------- */
 $("#aboutText").innerHTML = SITE.about.map((p) => `<p>${esc(p)}</p>`).join("");
-$("#aboutBtns").innerHTML = btn(L.discord, "") + btn(L.x, "alt");
+$("#aboutBtns").innerHTML = btn({ ...L.discord, title: "Discord" }, "") + btn({ ...L.x, title: "X" }, "alt");
 const GC = { "VALORANT": "var(--pink)", "OW": "var(--cyan)", "Apex": "var(--mint)", "Minecraft": "#7dff6a" };
 const today = new Date();
 const EV = SITE.events;
@@ -1080,7 +1122,7 @@ $("#fclear").addEventListener("click", () => {
 });
 renderMonths();
 const mons = () => [...document.querySelectorAll("details.mon")];
-const setThemeBtn = () => { const light = document.documentElement.dataset.theme === "light"; $("#themeBtn").textContent = light ? "🌙" : "☀"; $("#themeBtn").setAttribute("aria-label", light ? "ダークモードに切り替え" : "ライトモードに切り替え"); };
+const setThemeBtn = () => { const light = document.documentElement.dataset.theme === "light"; $("#themeBtn").textContent = light ? "🌙 ダークモード" : "☀ ライトモード"; $("#themeBtn").setAttribute("aria-label", light ? "ダークモードに切り替え" : "ライトモードに切り替え"); };
 $("#themeBtn").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
@@ -1152,6 +1194,12 @@ $("#tk").innerHTML = tkHalf + tkHalf;
 
 /* ---------- header height ---------- */
 const bar = $("#bar");
+const menuBtn = $("#menuBtn"), navEl = $("#nav");
+const setMenu = (open) => { navEl.hidden = !open; menuBtn.setAttribute("aria-expanded", String(open)); menuBtn.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く"); };
+menuBtn.addEventListener("click", () => setMenu(navEl.hidden));
+navEl.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("click", (e) => { if (!navEl.hidden && !e.target.closest("#bar")) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !navEl.hidden) { setMenu(false); menuBtn.focus(); } });
 const setHH = () => document.documentElement.style.setProperty("--hh", bar.offsetHeight + "px");
 const roBar = new ResizeObserver(setHH); roBar.observe(bar);
 
