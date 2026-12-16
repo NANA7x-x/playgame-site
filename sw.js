@@ -1,22 +1,14 @@
 // PLAY GAME サイトの Service Worker
 // ・ページとデータはネット優先（いつも最新）。つながらないときだけ前回の内容を表示する
 // ・画像やフォントは一度読んだらキャッシュから出す
-const VERSION = "pg-v11";
+const VERSION = "pg-v12";
 const SHELL = [
-  "./",
-  "./index.html",
-  "./data.js",
-  "./manifest.webmanifest",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./favicon-32.png",
-  "./img/mark2.png",
+  "./", "./index.html", "./data.js", "./manifest.webmanifest",
+  "./icon-192.png", "./icon-512.png", "./favicon-32.png", "./img/mark2.png",
 ];
-
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
-
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
@@ -24,11 +16,9 @@ self.addEventListener("activate", (e) => {
       .then(() => self.clients.claim())
   );
 });
-
 const isStatic = (url) =>
   /\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?)$/i.test(url.pathname) ||
   url.hostname === "fonts.gstatic.com";
-
 async function networkFirst(req) {
   const cache = await caches.open(VERSION);
   try {
@@ -42,7 +32,6 @@ async function networkFirst(req) {
     throw err;
   }
 }
-
 async function cacheFirst(req) {
   const cache = await caches.open(VERSION);
   const hit = await cache.match(req);
@@ -51,7 +40,6 @@ async function cacheFirst(req) {
   if (res && (res.ok || res.type === "opaque")) cache.put(req, res.clone());
   return res;
 }
-
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
