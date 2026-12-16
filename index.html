@@ -829,6 +829,54 @@ footer span{background:none;padding:0}
 <div class="toast hide" id="toast" role="status"></div>
 
 
+<script>
+/* トップ（welcomeポスター）はシート／ログイン確認の読み込みを待たずにすぐ描く。
+   以前は loadSheet / PG_PRELOAD が終わるまで stage が空で、暗いグリッドと
+   SKIP・ヒントだけが見える状態になっていた（読み込みが遅い・止まるとずっとそのまま）。 */
+(() => {
+  const WEL = document.querySelector("#welcome");
+  if (!WEL) return;
+  const PAGES = ["about", "events", "archive", "pgc", "guide", "partner", "board", "mypage"];
+  const first = location.hash.slice(1);
+  if (PAGES.includes(first) || /^ev-[\w-]+$/.test(first)) {
+    window.__pgWelcomeDone = true;
+    WEL.remove();
+    return;
+  }
+  const stP = document.querySelector("#stage"), stL = document.querySelector("#stageL");
+  let curLand = null, stage = stP, done = false;
+  const fit = () => {
+    if (!WEL.isConnected) return;
+    const land = innerWidth / innerHeight > 1;
+    if (land !== curLand) {
+      curLand = land;
+      window.__pgWelcomeLand = land;
+      (land ? stP : stL).innerHTML = "";
+      const tgt = land ? stL : stP;
+      tgt.innerHTML = "";
+      tgt.appendChild(document.querySelector(land ? "#tplL" : "#tplP").content.cloneNode(true));
+    }
+    stage = land ? stL : stP;
+    stL.hidden = !land; stP.hidden = land;
+    const s = Math.min(innerWidth / (land ? 1920 : 1080), innerHeight / (land ? 1080 : 1920));
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+    stage.dataset.s = s;
+  };
+  const enter = () => {
+    if (done) return; done = true;
+    window.__pgWelcomeDone = true;
+    stage.style.transform = `translate(-50%,-50%) scale(${(+stage.dataset.s || 1) * 1.6})`;
+    WEL.classList.add("out");
+    document.body.classList.remove("locked");
+    setTimeout(() => WEL.remove(), 650);
+  };
+  document.body.classList.add("locked");
+  fit();
+  addEventListener("resize", fit);
+  WEL.addEventListener("click", enter);
+  WEL.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); } });
+})();
+</script>
 <script src="data.js"></script>
 <script src="platform.js"></script>
 <script>
@@ -1361,10 +1409,10 @@ const loop = (ts) => {
 };
 
 /* ---------- welcome ---------- */
-let welcomeDone = false;
+let welcomeDone = !!window.__pgWelcomeDone; // 先行描画（上のbootstrap）で入場済みなら引き継ぐ
 const WEL = $("#welcome"), stP = $("#stage"), stL = $("#stageL");
 let stage = stP;
-let curLand = null;
+let curLand = window.__pgWelcomeLand ?? null; // 先行描画で入れたポスターを入れ直さない
 const fit = () => {
   if (!WEL.isConnected) return;
   const land = innerWidth / innerHeight > 1;
@@ -1392,12 +1440,14 @@ window.PG_API = { EV, SITE, esc, rich, go, renderMonths, fixed, todayStr };
 if (window.PG_HOOKS && PG_HOOKS.ready) try { PG_HOOKS.ready(window.PG_API); } catch (er) { console.warn(er); }
 const first = location.hash.slice(1);
 go(valid(first) ? first : "about", false);
-if (valid(first)) { WEL.remove(); welcomeDone = true; } else { document.body.classList.add("locked"); WEL.focus(); }
+if (valid(first) || welcomeDone) { WEL.remove(); welcomeDone = true; document.body.classList.remove("locked"); } else { document.body.classList.add("locked"); WEL.focus(); }
 WEL.addEventListener("click", enter);
 WEL.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); } });
 requestAnimationFrame(loop);
 };
-Promise.all([loadSheet().catch(() => {}), window.PG_PRELOAD ? window.PG_PRELOAD().catch(() => {}) : null]).finally(run);
+/* シートやログイン確認が止まっても画面が真っ暗なままにならないよう、10秒で見切り発車する */
+Promise.race([Promise.all([loadSheet().catch(() => {}), window.PG_PRELOAD ? window.PG_PRELOAD().catch(() => {}) : null]),
+  new Promise((r) => setTimeout(r, 10000))]).finally(run);
 }
 </script>
 
