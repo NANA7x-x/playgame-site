@@ -155,6 +155,7 @@ footer{max-width:1180px;margin:auto;padding:32px max(4vw,14px) 48px;color:var(--
 
 #about .about{grid-template-columns:minmax(0,1fr)}
 
+@media(max-width:560px){.hud .gn,.hud .best{display:none}.hud{padding:4px 6px 4px 10px;gap:6px}.hud button{min-height:32px;padding:2px 8px}.toast{bottom:64px;font-size:13px}}
 
 /* lite（スマホ）: 重い効果を省いて安定させる */
 .lite .rbw,.lite .shine,.lite .gl,.lite .burst{display:none}
@@ -280,10 +281,6 @@ details[open] .evs{animation:pin .4s ease-out}
 @media(max-width:760px){.topgrid{grid-template-columns:minmax(0,1fr)}.evr{grid-template-columns:minmax(0,1fr)}}
 
 body{padding-top:var(--hh,100px)}
-.ticker{overflow:hidden;background:#16121f;border-top:2px solid var(--line);height:30px;display:flex;align-items:center}
-.tk{display:flex;flex:none;width:max-content;white-space:nowrap;animation:tk 34s linear infinite;font:14px "DotGothic16",monospace;color:#d9ccff}
-.tk span{flex:none;padding-right:28px}
-@keyframes tk{to{transform:translateX(-50%)}}
 #bgc{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 main,footer{position:relative;z-index:2}
 .logo .mk{position:relative;width:100%;aspect-ratio:760/584}
@@ -325,8 +322,16 @@ ul.news li:hover{background:#ff3fd010;padding-left:12px}
 @keyframes nxb{50%{opacity:.35}}
 .ev .nx{font:12px "DotGothic16",monospace;background:var(--c);color:#0b0814;padding:2px 8px;border-radius:6px;animation:nxb 1s steps(1) infinite}
 .nextbox{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:22px}
+/* HUD */
+.hud{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:30;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:flex-end;max-width:calc(100vw - 20px);background:#0b0814e6;border:2px solid var(--line);border-radius:12px;padding:6px 8px 6px 12px;box-shadow:4px 4px 0 #000;font-size:13px}
+.hud .gn{color:var(--cyan)}.hud .lv{color:var(--pink);letter-spacing:2px;font-size:14px}.hud .lv:empty{display:none}.hud b{color:var(--ink);font-weight:400}.hud .sc{color:var(--pink)}.hud .best{color:var(--muted)}
+.hud button{min-height:34px;border-radius:8px;border:2px solid var(--cyan);background:var(--panel2);color:var(--ink);padding:4px 10px;cursor:pointer;font:13px "DotGothic16",monospace}
+.hud button[aria-pressed=false]{border-color:var(--line);color:var(--muted)}
+.hud[hidden]{display:none}.hud.pop{animation:hudpop .25s}@keyframes hudpop{50%{transform:scale(1.08)}}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:31;background:#16121ff2;border:2px solid var(--pink);border-radius:10px;padding:10px 16px;font:14px "DotGothic16",monospace;box-shadow:4px 4px 0 #000;transition:opacity .5s;text-align:center;max-width:calc(100vw - 24px)}
+.toast.hide{opacity:0;pointer-events:none}
 @media(max-width:760px){.bar nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}.bar nav a{flex:none}}
-@media (prefers-reduced-motion: reduce){.tk,h2 .ic,.tour .name,.badge,.card,.btn,.page.cur .st{animation:none}}
+@media (prefers-reduced-motion: reduce){h2 .ic,.tour .name,.badge,.card,.btn,.page.cur .st{animation:none}}
 
 #welcome[hidden]{display:none}
 /* ---- welcome poster ---- */
@@ -400,8 +405,6 @@ html[data-theme=light]{color-scheme:light;--bg:#f7f3ff;--panel:#ffffff;--panel2:
 html[data-theme=light] a:hover{color:#075f86}
 html[data-theme=light] header.bar{background:#fbf9ff;box-shadow:0 4px 0 #21183a14}
 html[data-theme=light] .bar nav a[aria-current=page]{color:var(--ink);background:#0a7fb014}
-html[data-theme=light] .ticker{background:#efe8ff}
-html[data-theme=light] .tk{color:#3d2f66}
 html[data-theme=light] .filter,html[data-theme=light] .back,html[data-theme=light] h2,html[data-theme=light] .sh,html[data-theme=light] .aboutbox,html[data-theme=light] ul.news{background:#ffffffee;box-shadow:4px 4px 0 #21183a1c}
 html[data-theme=light] .lead,html[data-theme=light] footer span{background:#ffffffd9}
 html[data-theme=light] .card,html[data-theme=light] details.mon{box-shadow:5px 5px 0 #21183a18}
@@ -415,6 +418,8 @@ html[data-theme=light] .tent{color:#a3127c}
 html[data-theme=light] .invc{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--c) 14%,#fff))}
 html[data-theme=light] .dhead{background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--c) 14%,#fff));box-shadow:6px 6px 0 #21183a1c}
 html[data-theme=light] .btn[aria-disabled=true]{background:#ece6fb}
+html[data-theme=light] .toast{background:#fffffff2}
+html[data-theme=light] .hud{background:#ffffffe6}
 html[data-theme=light] #bgc{opacity:.55}
 html[data-theme=light] .btn.alt,html[data-theme=light] .btn.alt:hover{color:var(--ink)}
 .themebtn{min-height:40px;min-width:44px;margin-left:6px;border-radius:8px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font-size:18px;cursor:pointer;line-height:1}
@@ -490,7 +495,6 @@ ul.news li:hover{padding-left:4px}
 .chip:hover{transform:none}
 .lk:hover{transform:none}
 .ev .nx,details.mon .nx{animation:none}
-.tk{animation-duration:60s}
 
 /* 見出しと導入文：箱を軽くして、本文との差をはっきり */
 h2{font-size:clamp(25px,3.6vw,36px);padding:8px 16px;box-shadow:none;border-width:1px;margin-bottom:10px}
@@ -601,8 +605,8 @@ footer span{background:none;padding:0}
   .row .btn,body .pf-row .pf-btn{flex:1 1 100%}
   .dgrid .card{padding:18px}
   dl.spec{grid-template-columns:6em minmax(0,1fr)}
+  .hud{font-size:12.5px}
 }
-@media (prefers-reduced-motion: reduce){.tk{animation:none}}
 
 /* ---------- トップ再配置（2026-12-16 手書きメモ） ----------
    左に大きくPGロゴ、その右にPGの説明、右上にハンバーガーメニュー。
@@ -731,7 +735,6 @@ footer span{background:none;padding:0}
       <button type="button" class="themebtn" id="themeBtn" aria-label="ライトモードに切り替え" title="ライト／ダークの切り替え">☀ ライトモード</button>
     </nav>
   </div>
-  <div class="ticker" aria-hidden="true"><div class="tk" id="tk"></div></div>
 </header>
 
 <main>
@@ -856,8 +859,15 @@ footer span{background:none;padding:0}
     </div>
   </section>
 </main>
-<footer><span class="px">© PLAY GAME</span></footer>
+<footer><span class="px">© PLAY GAME</span><span id="updated"></span></footer>
 
+<div class="hud" id="hud">
+  <span class="gn px" id="gname">-</span>
+  <span class="lv" id="lv" aria-label="ライフ"></span><span class="sc px">★ <b id="sc">0</b></span><span class="best px">BEST <b id="hi">0</b></span>
+  <button type="button" id="gnext">CHANGE</button>
+  <button type="button" id="gtog" aria-pressed="true">ON</button>
+</div>
+<div class="toast hide" id="toast" role="status"></div>
 
 
 <script>
@@ -954,6 +964,7 @@ const loadSheet = async () => {
   if (ar) window.SITE.archive = ar.map((r) => ({ name: r["イベント名"], date: r["日付"], game: r["ゲーム"],
     results: lines(r["結果"]).map((x) => { const p = x.split(/[:：]/); return p.length > 1 ? [p[0].trim(), p.slice(1).join(":").trim()] : ["", x]; }),
     note: r["メモ"], url: r["URL"] })).filter((a) => a.name);
+  if (S.updatedFromSheet !== false) window.SITE.updated = new Date().toLocaleDateString("ja-JP").replace(/\//g, ".") + "（シート連携）";
 };
 const run = () => {
 const SITE = window.SITE;
@@ -1169,11 +1180,7 @@ Object.entries(staffDays).forEach(([o, list]) => {
 const newsKey = (n) => ymd(n.date) || String(n.date || "");
 const NEWS = [...SITE.news, ...autoNews.filter((a) => !SITE.news.some((n) => n.title === a.title))].sort((a, b) => newsKey(b).localeCompare(newsKey(a)));
 $("#newsList").innerHTML = NEWS.map((n) => `<li><time>${esc(n.date)}</time><span>${n.href ? `<a href="${esc(n.href)}">${esc(n.title)}</a>` : n.url ? `<a${ext(n.url)}>${esc(n.title)}</a>` : esc(n.title)}</span><span class="tg">${esc(n.tag)}</span></li>`).join("");
-const tw = ["PLAY GAME", "プレイゲーム"];
-if (nextEv) tw.push(`NEXT ▶ ${nextEv.date} ${nextEv.name}${fixed(nextEv) ? "" : "（予定）"}`);
-tw.push("イベント情報は月ごとにチェック", "告知はXで", "PRESS START", "GG");
-const tkHalf = `<span>${tw.map(esc).join("　✦　")}　✦</span>`;
-$("#tk").innerHTML = tkHalf + tkHalf;
+$("#updated").textContent = "最終更新 " + SITE.updated + "　・　更新はイベントの節目ごと";
 
 /* ---------- header height ---------- */
 const bar = $("#bar");
@@ -1210,6 +1217,8 @@ const setPage = (id) => {
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("cur", p.id === pid));
   document.querySelectorAll("#nav a").forEach((a) => { if (a.getAttribute("href") === "#" + navId) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   scrollTo(0, 0); cur = id;
+  const hudEl = document.getElementById("hud"); if (hudEl) hudEl.hidden = id !== "about" || LITE;
+  if (id !== "about") { const tt = document.getElementById("toast"); if (tt) tt.classList.add("hide"); }
 };
 const valid = (id) => PAGES.includes(id) || EV.some((e) => e.id === id);
 const go = (id, anim = true) => {
@@ -1229,13 +1238,175 @@ const go = (id, anim = true) => {
 };
 addEventListener("hashchange", () => go(location.hash.slice(1)));
 
-/* ---------- background ---------- */
+/* ---------- background mini games ---------- */
 const cv = $("#bgc"), ctx = cv.getContext("2d");
 const NEONC = ["#ff3fd0", "#c04bff", "#7a5cff", "#3f8cff", "#2fd8ff", "#4fffc0"];
-let W = 0, H = 0, dpr = 1, t0 = 0, last = 0, parts = [];
-const size = () => { dpr = Math.min(devicePixelRatio || 1, LITE ? 1.25 : 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+const SPR = {
+  star: ["...X...", "...X...", "..XXX..", "XXXXXXX", "..XXX..", "...X...", "...X..."],
+  heart: [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."],
+  coin: ["..XXX..", ".XWWXX.", "XWXXXXX", "XWXXXXX", "XXXXXXX", ".XXXXX.", "..XXX.."],
+  bot: [".....AA.....", "..XXXXXXXX..", ".XXXXXXXXXX.", ".XXWWXXWWXX.", ".XXWKXXWKXX.", ".XXXXXXXXXX.", ".XXMMMMMMXX.", ".XXMRRRRMXX.", ".XXMMMMMMXX.", "..XXXXXXXX..", "..LL....LL.."],
+  bomb: ["....XF.", "...X...", ".BBBB..", "BBWBBB.", "BBBBBB.", "BBBBBB.", ".BBBB.."],
+  pad: ["..OOOOOO........OOOOOO..", ".OBBBBBBOOOOOOOOBBBBBBO.", "OBBBDBBBBBBBBBBBBBBCBBBO", "OBBDDDBBBBBBBBBBBBPBQBBO", "OBBBDBBBBBBBBBBBBBBMBBBO", "OSSSSSSSOOOOOOOOSSSSSSSO", ".OSSSSO..........OSSSSO."]
+};
+const BOTC = { X: "#ff3fd0", A: "#ffffff", W: "#ffffff", K: "#16121f", M: "#16121f", R: "#ff6b8a", L: "#16121f" };
+let W = 0, H = 0, dpr = 1, t0 = 0, last = 0, parts = [], px = -999, py = -999, hasPtr = false;
+const size = () => { dpr = Math.min(devicePixelRatio || 1, LITE ? 1.25 : 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); if (game && game.resize) game.resize(); };
+const drawSpr = (rows, x, y, s, cmap, rot = 0, alpha = 1) => {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); if (rot) ctx.rotate(rot);
+  const h = rows.length, w = rows[0].length;
+  ctx.fillStyle = "#16121f";
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (rows[j][i] !== ".") ctx.fillRect((i - w / 2) * s - s * .6, (j - h / 2) * s - s * .6, s * 2.2, s * 2.2);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = rows[j][i]; if (c !== ".") { ctx.fillStyle = cmap[c] || cmap.X; ctx.fillRect((i - w / 2) * s, (j - h / 2) * s, s + .5, s + .5); } }
+  ctx.restore();
+};
+const burst = (x, y, n = 14, txt, c = "#fff") => {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 160; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .7, c: NEONC[(Math.random() * 6) | 0], s: 3 + Math.random() * 3 }); }
+  if (txt) parts.push({ x, y, vx: 0, vy: -50, life: .9, txt, c });
+};
+const rnd = (a, b) => a + Math.random() * (b - a);
+let score = 0, best = 0, combo = 0, comboT = 0, on = true, over = false, overT = 0, lives = 0;
+const BOMBC = () => ({ B: "#6b5a94", W: "#ffffff", X: "#c9b6ff", F: ((t0 * 8) | 0) % 2 ? "#ff3fd0" : "#ffffff" });
+const setLives = (n) => { lives = n; $("#lv").textContent = n > 0 ? "♥".repeat(n) : ""; };
+const out = (x, y) => {
+  if (over) return; over = true; overT = 0;
+  burst(x ?? W / 2, y ?? H / 2, 40);
+  showToast(`OUT！ ${game.name} のスコア ${score}${score >= best && score > 0 ? "（ベスト更新！）" : ""}　3秒後にリトライ`);
+};
+const hurt = (x, y) => { setLives(lives - 1); burst(x, y, 20, "MISS", "#ff3fd0"); if (lives <= 0) out(x, y); };
+const hud = $("#hud");
+const addScore = (n, x, y) => {
+  combo = comboT > 0 ? combo + 1 : 1; comboT = 1.2;
+  const pts = n * Math.min(combo, 5); score += pts;
+  burst(x, y, 12, "+" + pts + (combo > 1 ? " x" + Math.min(combo, 5) : ""));
+  $("#sc").textContent = score;
+  if (score > best) { best = score; $("#hi").textContent = best; try { localStorage.setItem("pg_best_" + game.id, best); } catch (e) {} }
+  hud.classList.remove("pop"); void hud.offsetWidth; hud.classList.add("pop");
+};
+
+const GAMES = [
+  { id: "catch", name: "スターキャッチ", lives: 3, how: "星やコインをクリック / タップでキャッチ！ 爆弾をさわるとミス、3回でOUT",
+    init() { this.items = []; this.acc = 0; },
+    tap(x, y) {
+      for (let i = this.items.length - 1; i >= 0; i--) { const it = this.items[i]; if (Math.hypot(x - it.x, y - it.y) < it.s * 6 + 12) { this.items.splice(i, 1); if (it.kind === "bomb") hurt(it.x, it.y); else addScore(it.kind === "coin" ? 5 : 1, it.x, it.y); return; } }
+      burst(x, y, 5);
+    },
+    update(dt) {
+      this.acc += dt;
+      if (this.acc > .7 && this.items.length < 14) { this.acc = 0; const r = Math.random(), kind = r < .08 ? "coin" : r < .22 ? "bomb" : r < .45 ? "heart" : "star"; this.items.push({ kind, x: rnd(0, W), y: H + 30, vy: -rnd(18, 48) * (kind === "coin" ? 1.8 : 1), s: kind === "coin" ? 4 : rnd(2.5, 4.5), c: NEONC[(Math.random() * 6) | 0], ph: rnd(0, 6), rot: 0, vr: rnd(-.8, .8) }); }
+      for (let i = this.items.length - 1; i >= 0; i--) { const it = this.items[i]; it.y += it.vy * dt; it.x += Math.sin(t0 * 1.2 + it.ph) * 12 * dt; it.rot += it.vr * dt; if (it.y < -40) this.items.splice(i, 1); }
+    },
+    draw(a) {
+      for (const it of this.items) drawSpr(SPR[it.kind], it.x, it.y, it.kind === "bomb" ? 4 : it.s, it.kind === "coin" ? { X: NEONC[((t0 * 6) | 0) % 6], W: "#fff" } : it.kind === "bomb" ? BOMBC() : { X: it.c }, it.kind === "star" ? it.rot : 0, a);
+      // chomper on the floor
+      const bx = (t0 * 70) % (W + 120) - 60, by = H - 22;
+      ctx.globalAlpha = .5 * a;
+      for (let x = 20; x < W; x += 28) if (x > bx || bx - x > 260) { ctx.fillStyle = NEONC[(x / 28 | 0) % 6]; ctx.fillRect(x - 3, by - 3, 6, 6); }
+      ctx.globalAlpha = 1;
+      drawSpr(SPR.bot, bx, by - 8, 2.4, BOTC, 0, a);
+    } },
+  { id: "breakout", name: "ブロック崩し", lives: 3, how: "マウス / 指を左右に動かしてパドルを操作。ボールを3回落とすとOUT",
+    init() { this.newBricks(); this.pad = W / 2; this.resetBall(); },
+    newBricks() { const cols = Math.max(6, Math.floor(W / 70)), bw = W / cols; this.bricks = []; for (let r = 0; r < 4; r++) for (let c = 0; c < cols; c++) this.bricks.push({ x: c * bw + 3, y: H * .2 + r * 26, w: bw - 6, h: 18, c: NEONC[(r * 2 + c) % 6] }); },
+    resetBall() { this.bx = this.pad || W / 2; this.by = H - 90; const a = rnd(-2.3, -.8); this.vx = Math.cos(a) * 300; this.vy = Math.sin(a) * 300; },
+    resize() { this.newBricks(); },
+    update(dt) {
+      const pw = Math.min(140, W * .25), py_ = H - 60;
+      if (hasPtr) this.pad += (px - this.pad) * Math.min(1, dt * 12); else this.pad += (this.bx - this.pad) * Math.min(1, dt * 4);
+      this.pad = Math.max(pw / 2, Math.min(W - pw / 2, this.pad));
+      this.bx += this.vx * dt; this.by += this.vy * dt;
+      if (this.bx < 6 || this.bx > W - 6) { this.vx *= -1; this.bx = Math.max(6, Math.min(W - 6, this.bx)); }
+      if (this.by < 6) { this.vy = Math.abs(this.vy); }
+      if (this.vy > 0 && this.by > py_ - 8 && this.by < py_ + 10 && Math.abs(this.bx - this.pad) < pw / 2 + 6) {
+        const k = (this.bx - this.pad) / (pw / 2), sp = Math.min(520, Math.hypot(this.vx, this.vy) * 1.02);
+        this.vx = k * sp * .8; this.vy = -Math.sqrt(Math.max(sp * sp - this.vx * this.vx, 100 * 100)); combo = 0;
+      }
+      if (this.by > H + 20) { hurt(this.bx, H - 30); if (!over) this.resetBall(); }
+      for (let i = this.bricks.length - 1; i >= 0; i--) { const b = this.bricks[i]; if (this.bx > b.x - 6 && this.bx < b.x + b.w + 6 && this.by > b.y - 6 && this.by < b.y + b.h + 6) { this.vy *= -1; this.bricks.splice(i, 1); addScore(1, b.x + b.w / 2, b.y); break; } }
+      if (!this.bricks.length) this.newBricks();
+    },
+    draw(a) {
+      ctx.globalAlpha = a;
+      for (const b of this.bricks) { ctx.fillStyle = "#16121f"; ctx.fillRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); ctx.fillStyle = b.c; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.fillStyle = "#ffffff55"; ctx.fillRect(b.x, b.y, b.w, 4); }
+      const pw = Math.min(140, W * .25);
+      ctx.fillStyle = "#16121f"; ctx.fillRect(this.pad - pw / 2 - 3, H - 63, pw + 6, 18);
+      ctx.fillStyle = NEONC[((t0 * 4) | 0) % 6]; ctx.fillRect(this.pad - pw / 2, H - 60, pw, 12);
+      ctx.fillStyle = "#16121f"; ctx.fillRect(this.bx - 8, this.by - 8, 16, 16); ctx.fillStyle = "#fff"; ctx.fillRect(this.bx - 6, this.by - 6, 12, 12);
+      ctx.globalAlpha = 1;
+    } },
+  { id: "snake", name: "スリザー", how: "マウス / 指の方へヘビが進むよ。ドットを食べて長くなろう。自分の体にぶつかるとOUT",
+    init() { this.seg = []; this.hx = W / 2; this.hy = H / 2; this.ang = 0; this.len = 18; this.food = []; for (let i = 0; i < 50; i++) this.addFood(); },
+    addFood() { this.food.push({ x: rnd(20, W - 20), y: rnd(20, H - 20), c: NEONC[(Math.random() * 6) | 0], r: rnd(3, 6), ph: rnd(0, 6) }); },
+    update(dt) {
+      const tx = hasPtr ? px : W / 2 + Math.cos(t0 * .5) * W * .3, ty = hasPtr ? py : H / 2 + Math.sin(t0 * .7) * H * .3;
+      const want = Math.atan2(ty - this.hy, tx - this.hx);
+      let d = want - this.ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+      this.ang += Math.max(-4 * dt, Math.min(4 * dt, d));
+      const near = Math.hypot(tx - this.hx, ty - this.hy) < 16, sp = near ? 0 : 170;
+      this.hx += Math.cos(this.ang) * sp * dt; this.hy += Math.sin(this.ang) * sp * dt;
+      this.hx = (this.hx + W) % W; this.hy = (this.hy + H) % H;
+      this.seg.unshift([this.hx, this.hy]); if (this.seg.length > this.len * 3) this.seg.length = this.len * 3;
+      for (let i = this.food.length - 1; i >= 0; i--) { const f = this.food[i]; if (Math.hypot(f.x - this.hx, f.y - this.hy) < 14 + f.r) { this.food.splice(i, 1); this.len += 2; addScore(1, f.x, f.y); this.addFood(); } }
+      if (this.len > 160) this.len = 160;
+      if (sp > 0) for (let i = 45; i < this.seg.length; i += 3) { const [x, y] = this.seg[i]; if (Math.hypot(x - this.hx, y - this.hy) < 8) { out(this.hx, this.hy); break; } }
+    },
+    draw(a) {
+      ctx.globalAlpha = a;
+      for (const f of this.food) { const r = f.r + Math.sin(t0 * 4 + f.ph); ctx.fillStyle = f.c; ctx.shadowColor = f.c; ctx.shadowBlur = 10; ctx.fillRect(f.x - r, f.y - r, r * 2, r * 2); }
+      ctx.shadowBlur = 0;
+      for (let i = this.seg.length - 1; i >= 0; i -= 3) { const [x, y] = this.seg[i], k = i / 3; const r = 9 - Math.min(4, k * .05); ctx.fillStyle = "#16121f"; ctx.fillRect(x - r - 2, y - r - 2, r * 2 + 4, r * 2 + 4); ctx.fillStyle = NEONC[((k / 3 + t0 * 3) | 0) % 6]; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
+      const ex = Math.cos(this.ang + 1.57) * 5, ey = Math.sin(this.ang + 1.57) * 5;
+      for (const s of [1, -1]) { ctx.fillStyle = "#fff"; ctx.fillRect(this.hx + ex * s - 3, this.hy + ey * s - 3, 6, 6); ctx.fillStyle = "#16121f"; ctx.fillRect(this.hx + ex * s - 1 + Math.cos(this.ang) * 1.5, this.hy + ey * s - 1 + Math.sin(this.ang) * 1.5, 3, 3); }
+      ctx.globalAlpha = 1;
+    } },
+  { id: "hole", name: "ブラックホール", lives: 3, how: "穴を動かして小さいものから飲み込もう。小さいうちに爆弾を飲むとミス、3回でOUT",
+    init() { this.x = W / 2; this.y = H / 2; this.r = 22; this.eaten = 0; this.objs = []; this.sinking = []; for (let i = 0; i < 60; i++) this.add(); },
+    add() { const k = Math.random(), kind = k < .42 ? "star" : k < .68 ? "heart" : k < .82 ? "coin" : k < .92 ? "bomb" : "pad"; const s = kind === "pad" ? rnd(2, 3.4) : kind === "bomb" ? 3.2 : rnd(1.5, 4.5); const w = (kind === "pad" ? 24 : 7) * s; this.objs.push({ kind, x: rnd(20, W - 20), y: rnd(20, H - 20), s, w, c: NEONC[(Math.random() * 6) | 0], rot: rnd(0, 6) }); },
+    update(dt) {
+      const tx = hasPtr ? px : W / 2 + Math.cos(t0 * .4) * W * .3, ty = hasPtr ? py : H / 2 + Math.sin(t0 * .6) * H * .3;
+      this.x += (tx - this.x) * Math.min(1, dt * 3); this.y += (ty - this.y) * Math.min(1, dt * 3);
+      for (let i = this.objs.length - 1; i >= 0; i--) { const o = this.objs[i]; const d = Math.hypot(o.x - this.x, o.y - this.y); if (o.kind === "bomb" && this.r < 70 && d < this.r + o.w * .3) { this.objs.splice(i, 1); hurt(o.x, o.y); this.eaten = Math.max(0, this.eaten * .6); continue; }
+        if (o.w < this.r * 1.5 && d < this.r - o.w * .2) { this.objs.splice(i, 1); this.sinking.push({ ...o, t: 0 }); this.eaten += o.w; addScore(o.kind === "bomb" ? 5 : Math.max(1, Math.round(o.w / 12)), o.x, o.y); } }
+      this.r = Math.min(Math.min(W, H) * .28, 22 + Math.sqrt(this.eaten) * 2.2);
+      for (let i = this.sinking.length - 1; i >= 0; i--) { const o = this.sinking[i]; o.t += dt * 2.5; o.x += (this.x - o.x) * dt * 6; o.y += (this.y - o.y) * dt * 6; o.rot += dt * 8; if (o.t >= 1) this.sinking.splice(i, 1); }
+      while (this.objs.length < 45) this.add();
+      if (this.r >= Math.min(W, H) * .28 && Math.random() < dt * .2) { this.eaten = 0; burst(this.x, this.y, 30, "RESET"); }
+    },
+    draw(a) {
+      ctx.globalAlpha = a;
+      const sp = (o) => o.kind === "pad" ? SPR.pad : SPR[o.kind];
+      const cm = (o) => o.kind === "bomb" ? BOMBC() : o.kind === "pad" ? { O: "#16121f", B: "#f3e9ff", S: "#c9b6ff", D: "#16121f", P: "#ff3fd0", C: "#2fd8ff", Q: "#a24bea", M: "#4fffc0" } : o.kind === "coin" ? { X: o.c, W: "#fff" } : { X: o.c };
+      for (const o of this.objs) drawSpr(sp(o), o.x, o.y, o.s, cm(o), 0, a);
+      // hole
+      ctx.globalAlpha = 1;
+      const g = ctx.createRadialGradient(this.x, this.y, 2, this.x, this.y, this.r);
+      g.addColorStop(0, "#000"); g.addColorStop(.75, "#0b0814"); g.addColorStop(1, NEONC[((t0 * 3) | 0) % 6]);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = NEONC[((t0 * 3 + 2) | 0) % 6]; ctx.lineWidth = 3; ctx.setLineDash([6, 8]); ctx.lineDashOffset = -t0 * 40; ctx.beginPath(); ctx.arc(this.x, this.y, this.r + 4, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
+      for (const o of this.sinking) drawSpr(sp(o), o.x, o.y, o.s * (1 - o.t), cm(o), o.rot, 1 - o.t);
+    } }
+];
+let game = null;
+const toast = $("#toast");
+let toastT = 0;
+const showToast = (m) => { toast.textContent = m; toast.classList.remove("hide"); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.add("hide"), 4200); };
+const startGame = (g) => {
+  game = g; score = 0; combo = 0; parts = []; over = false; overT = 0; setLives(g.lives || 0);
+  try { best = +localStorage.getItem("pg_best_" + g.id) || 0; } catch (e) { best = 0; }
+  $("#gname").textContent = "▶ " + g.name; $("#sc").textContent = 0; $("#hi").textContent = best;
+  g.init(); if (on) showToast(g.name + "：" + g.how);
+};
 size(); addEventListener("resize", size);
-addEventListener("pointermove", (e) => { if (!reduce && !LITE && Math.random() < .3) parts.push({ x: e.clientX, y: e.clientY, vx: Math.random() * 20 - 10, vy: 20, life: .45, c: NEONC[(t0 * 10 | 0) % 6], s: 3 }); });
+const tog = $("#gtog");
+const setOn = (v) => { on = v; tog.setAttribute("aria-pressed", v); tog.textContent = v ? "ON" : "OFF"; try { localStorage.setItem("pg_game", v ? "on" : "off"); } catch (e) {} };
+try { on = localStorage.getItem("pg_game") !== "off"; } catch (e) {}
+setOn(on);
+tog.addEventListener("click", () => setOn(!on));
+$("#gnext").addEventListener("click", () => { const i = GAMES.indexOf(game); startGame(GAMES[(i + 1) % GAMES.length]); });
+if (LITE) { $("#hud").remove(); on = false; } else startGame(GAMES[(Math.random() * GAMES.length) | 0]);
+const blocked = (el) => el.closest("a,button,input,label,.card,nav,.hud,header,#welcome,.empty,ul.news li,h2,h3,p,dl,ol,.logo,.toast");
+addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; hasPtr = true; if (!reduce && !LITE && Math.random() < .3) parts.push({ x: px, y: py, vx: rnd(-10, 10), vy: 20, life: .45, c: NEONC[(t0 * 10 | 0) % 6], s: 3 }); });
+addEventListener("pointerdown", (e) => { px = e.clientX; py = e.clientY; hasPtr = true; if (!on || cur !== "about" || blocked(e.target)) return; if (over) { if (overT > 1) startGame(game); return; } if (game.tap) game.tap(e.clientX, e.clientY); });
 const loop = (ts) => {
   const dt = Math.min((ts - last) / 1000 || 0, .05); last = ts; t0 += dt;
   ctx.clearRect(0, 0, W, H);
@@ -1244,12 +1415,34 @@ const loop = (ts) => {
   for (let x = -off; x < W; x += g) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
   for (let y = -off; y < H; y += g) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
   ctx.stroke();
+  if (on && welcomeDone && cur === "about") {
+    if (!over) game.update(reduce ? dt * .4 : dt);
+    game.draw(over ? .35 : .9);
+    if (over) {
+      overT += dt;
+      ctx.fillStyle = "rgba(11,8,20,.45)"; ctx.fillRect(0, 0, W, H);
+      const sz = Math.min(140, W * .2), cy = H * .5;
+      ctx.textAlign = "center"; ctx.font = `${sz}px "DotGothic16", monospace`;
+      const sh = overT < .4 ? (Math.random() - .5) * 16 : 0;
+      ctx.fillStyle = "#16121f"; ctx.fillText("OUT!", W / 2 + 6 + sh, cy + 6);
+      ctx.fillStyle = NEONC[((t0 * 8) | 0) % 6]; ctx.fillText("OUT!", W / 2 + sh, cy);
+      ctx.font = `22px "DotGothic16", monospace`; ctx.fillStyle = "#fff";
+      ctx.fillText(`SCORE ${score}   BEST ${best}`, W / 2, cy + 44);
+      ctx.fillStyle = "#c9b6ff"; ctx.fillText(`RETRY ${Math.max(0, Math.ceil(3 - overT))}`, W / 2, cy + 76);
+      ctx.textAlign = "start";
+      if (overT > 3) startGame(game);
+    }
+  }
+  else if (game && cur === "about") game.draw(.25);
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; }
-    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt;
-    ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s);
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.txt ? 0 : 260) * dt;
+    ctx.globalAlpha = Math.min(1, p.life * 2);
+    if (p.txt) { ctx.font = '18px "DotGothic16", monospace'; ctx.fillStyle = "#16121f"; ctx.fillText(p.txt, p.x - 18, p.y + 2); ctx.fillStyle = "#fff"; ctx.fillText(p.txt, p.x - 20, p.y); }
+    else { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); }
   }
   ctx.globalAlpha = 1;
+  if (comboT > 0) comboT -= dt;
   requestAnimationFrame(loop);
 };
 
@@ -1278,7 +1471,7 @@ const enter = () => {
   if (welcomeDone) return; welcomeDone = true;
   stage.style.transform = `translate(-50%,-50%) scale(${(+stage.dataset.s || 1) * 1.6})`;
   WEL.classList.add("out"); document.body.classList.remove("locked");
-  setTimeout(() => WEL.remove(), 650);
+  setTimeout(() => { WEL.remove(); if (on) showToast(game.name + "：" + game.how); }, 650);
 };
 /* platform.js（エントリー・気になるなど）に、描画の道具を渡す */
 window.PG_API = { EV, SITE, esc, rich, go, renderMonths, fixed, todayStr };
