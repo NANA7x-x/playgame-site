@@ -609,19 +609,15 @@ footer span{background:none;padding:0}
 }
 
 /* ---------- トップ再配置（2026-12-16 手書きメモ） ----------
-   左に大きくPGロゴ、その右にPGの説明、右上にハンバーガーメニュー。
-   ロゴの下にDiscord／Xのリンクボタン、その下にお知らせ（日付＋本文）。 */
-.bar .in{position:relative;flex-wrap:nowrap;min-height:62px}
-.menuBtn{margin-left:auto;flex:none;width:48px;height:48px;display:grid;place-content:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer}
-.menuBtn span{display:block;width:22px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
-.menuBtn:hover{border-color:var(--pink)}
-.menuBtn[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
-.menuBtn[aria-expanded="true"] span:nth-child(2){opacity:0}
-.menuBtn[aria-expanded="true"] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
-.bar nav{position:absolute;top:calc(100% + 8px);right:max(4vw,14px);z-index:41;display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;width:min(280px,calc(100vw - 28px));margin:0;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px #00000066}
-.bar nav[hidden]{display:none}
-.bar nav a{padding:12px 14px;border-radius:10px}
-.bar nav .themebtn{margin:6px 0 0;width:100%;min-height:46px;text-align:left;padding:10px 14px;font:700 14px "M PLUS 1p","Noto Sans JP",sans-serif;color:var(--ink)}
+   左に大きくPGロゴ、その右にPGの説明。
+   ロゴの下にDiscord／Xのリンクボタン、その下にお知らせ（日付＋本文）。
+   ナビゲーションは上部タブ（トップ／イベント情報／過去のイベント／
+   参加の注意／提携・宣伝／マイページ）。スマホでは横スクロール。 */
+.bar .in{position:relative;flex-wrap:wrap;min-height:62px}
+".bar nav{position:static;display:flex;flex-direction:row;flex-wrap:nowrap;gap:4px;width:auto;margin-left:auto;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow-x:auto;scrollbar-width:none}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{padding:10px 13px;border-radius:10px;white-space:nowrap;flex:none}
+.bar nav .themebtn{margin:0 0 0 6px;width:auto;min-height:44px;text-align:center;padding:8px 12px;font:700 13px "M PLUS 1p","Noto Sans JP",sans-serif;color:var(--ink);white-space:nowrap;flex:none}
 .topHero{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
 .topLogo{display:block;width:100%;height:auto;filter:drop-shadow(0 0 26px #a24bea66)}
 .topBtns{margin-top:22px;flex-wrap:nowrap}
@@ -640,7 +636,7 @@ footer span{background:none;padding:0}
 .topNews .sh{margin-bottom:14px}
 .topNews ul.news li{grid-template-columns:8em minmax(0,1fr) auto}
 @media(max-width:760px){
-  .bar nav{right:14px}
+  .bar nav{order:3;width:100%;margin-left:0;padding-bottom:4px}
   .topHero{grid-template-columns:minmax(0,1fr);gap:26px}
   .topLogo{width:min(72vw,320px)}
   .topBtns{max-width:420px}
@@ -724,8 +720,7 @@ footer span{background:none;padding:0}
 <header class="bar" id="bar">
   <div class="in">
     <a class="brand px" href="#about"><img src="img/mark2.png" alt="">PLAY GAME</a>
-    <button type="button" class="menuBtn" id="menuBtn" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
-    <nav aria-label="メニュー" id="nav" hidden>
+    <nav aria-label="メインメニュー" id="nav">
       <a href="#about" class="px">トップ</a>
       <a href="#events" class="px">イベント情報</a>
       <a href="#archive" class="px">過去のイベント</a>
@@ -1184,12 +1179,6 @@ $("#updated").textContent = "最終更新 " + SITE.updated + "　・　更新は
 
 /* ---------- header height ---------- */
 const bar = $("#bar");
-const menuBtn = $("#menuBtn"), navEl = $("#nav");
-const setMenu = (open) => { navEl.hidden = !open; menuBtn.setAttribute("aria-expanded", String(open)); menuBtn.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く"); };
-menuBtn.addEventListener("click", () => setMenu(navEl.hidden));
-navEl.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
-document.addEventListener("click", (e) => { if (!navEl.hidden && !e.target.closest("#bar")) setMenu(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !navEl.hidden) { setMenu(false); menuBtn.focus(); } });
 const setHH = () => document.documentElement.style.setProperty("--hh", bar.offsetHeight + "px");
 const roBar = new ResizeObserver(setHH); roBar.observe(bar);
 
