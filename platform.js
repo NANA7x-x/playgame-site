@@ -1,6 +1,6 @@
 /* ============================================================
    PLAY GAME 公式サイト：参加者向けの窓口（platform.js）
-   ・Discordログイン＋サーバー参加の確認 → イベントのエントリー／チーム／運営募集への応募（B-1〜B-3）
+   ・Discordログイン＋サーバー参加の確認 → イベントのエントリー／チーム（B-1〜B-2）
    ・マイページ（申し込みの確認・キャンセル）、気になる（C-1）、シェア（C-2）、今月のピックアップ（C-3）
    受付の正は NANA Support（BOT）。HPは「HPの窓口」（Apps Script）に送るだけで、確定はBOTが決めて「状態」が変わる。
    設定は data.js の SITE.platform（gateway：HPの窓口のURL、discordClientId）
@@ -146,8 +146,6 @@
     if (c && now >= c) return "closed";
     return "open";
   }
-  const staffOpen = (e) => { const o = jst(raw(e)["運営募集開始"], false), c = jst(raw(e)["運営募集締切"], true), now = Date.now(); return !!o && now >= o && (!c || now < c); };
-  const staffRoles = (e) => String(raw(e)["運営の役割"] || "").normalize("NFKC").split(/\s*[・、,，／/\n]\s*/).map((s) => s.replace(/\s*[x×]?\s*\d+\s*(人|名)?$/, "").trim()).filter(Boolean);
   const stOf = (e) => status.get(key(e.name, raw(e)["日付"] || e.d || ""));
   const full = (e) => /定員到達/.test((stOf(e) || {})["状態"] || "");
   const stateClass = (s) => /^確定|応募済み|取り消しました/.test(s) ? "ok" : /待ち/.test(s) ? "wait" : /できない|取り消し|NG|非表示/.test(s) ? "ng" : "";
@@ -254,8 +252,7 @@
   }
   function detail(e, el) {
     if (!el) return;
-    const staff = staffCard(e);
-    el.innerHTML = staff ? `<div class="pf">${staff}</div>` : "";
+    el.innerHTML = "";   // 運営スタッフ募集はやめた（お手伝いの相談はDiscordのお問い合わせから）
     const top = $("#dEntryTop"), share = $("#dShareTop");
     if (top) top.innerHTML = entryTopBtn(e);
     if (share) share.innerHTML = `<div class="pf-row"><span class="pf-note">📣 広める（リンクシェア）</span>${likeBtn(e)}${shareBtns(e)}</div>`;
@@ -295,19 +292,6 @@
     }
     return `<div class="card st">${head}${user}${wait}${rules}${forms}</div>`;
   }
-  function staffCard(e) {
-    if (!staffOpen(e)) return "";
-    const head = `<h3>🙋 運営スタッフ募集</h3><p class="pf-note">条件：当日の開始30分前から最後まで参加できること／VCで声を出して案内できること。担当する回は参加者として参加できません（担当外のイベントには参加できます）。${raw(e)["運営募集締切"] ? `締切：${esc(raw(e)["運営募集締切"])}` : ""}</p>`;
-    if (!GW) return `<div class="card st">${head}<p>HPからの応募は準備中です。</p></div>`;
-    if (!me) return `<div class="card st">${head}${loginBox("応募にはDiscordでのログインが必要です。")}</div>`;
-    if (!me.member) return `<div class="card st">${head}${notMember()}</div>`;
-    const done = (me.rows || []).find((r) => r.type === "staff" && sameEv(r, e) && !/取り消し|できない/.test(r.state));
-    if (done) return `<div class="card st">${head}<p>応募済みです：<span class="pf-st ${stateClass(done.state)}">${esc(done.state)}</span>（マイページで取り消せます）</p></div>`;
-    const roles = staffRoles(e);
-    return `<div class="card st">${head}<form data-form="staff">${roles.length ? `<div>${roles.map((r) => `<label class="chk"><input type="checkbox" name="role" value="${esc(r)}">${esc(r)}</label>`).join("")}</div>` : ""}
-      <label>ひとこと（任意）<textarea name="note" maxlength="300"></textarea></label><button class="pf-btn main">運営に応募する</button><div data-msg></div></form></div>`;
-  }
-
   /* ---------- 送信 ---------- */
   function bind(root, e0) {
     const cur = () => e0 || root._ev || null;
@@ -350,7 +334,6 @@
       if (kind === "solo") out = await call("entry", { ...evKey, fields: pairs(f, "fx_s"), adult: ad });
       if (kind === "teamCreate") out = await call("teamCreate", { ...evKey, teamName: f.teamName.value.trim(), fields: pairs(f, "fx_t"), memberFields: pairs(f, "fx_m"), adult: ad });
       if (kind === "teamJoin") out = await call("teamJoin", { code: f.code.value.trim().toUpperCase(), memberFields: pairs(f, "fx_m"), adult: ad });
-      if (kind === "staff") out = await call("staff", { ...evKey, roles: [...f.querySelectorAll('[name="role"]:checked')].map((x) => x.value), note: f.note.value });
       btn.disabled = false;
       if (!out || !out.ok) { if (out && out.notMember) { closeEntryModal(); await loadMe(); return rerender(); } return msg(out$, esc((out && out.error) || "送れませんでした")); }
       if (kind === "teamCreate") { closeEntryModal(); sessionStorage.setItem("pg-new-team", out.code); location.hash = "#mypage"; }

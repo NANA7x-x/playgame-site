@@ -1,8 +1,9 @@
 /**
  * PG 受付・記録の窓口（Google Apps Script）
- * ・HP（参加者向け）：Discordでログイン → サーバー参加の確認 → エントリー・運営募集・気になる・掲示板の受付（下の「HPの窓口」）
- * ・NANA Support（運営用BOT）：受付を取りに来て（pull）、結果を返し（ack）、エントリー状況・掲示板をシートに書く
- * 受付の正は NANA Support（PCのSQLite）。ここは「受付箱」と「表示用ミラー」だけで、確定はBOTが決める。
+ * ・HP（参加者向け）：Discordでログイン → サーバー参加の確認 → エントリー・気になるの受付（下の「HPの窓口」）
+ * ・NANA Support（運営用BOT）：受付を取りに来て（pull）、結果を返し（ack）、エントリー状況をシートに書く
+ * エントリーの正は、このスプレッドシートの「エントリーデータ」タブ。確定／キャンセル待ちはBOTが決めてここに書き、
+ * 運営がこのタブで行を消す（取り消し）・チーム名を直すと、BOTが1分以内に読み直して Discord と HP に反映する。
  *
  * PG 参加記録の受け口（Google Apps Script）
  * NANA Support が、イベントが終わったら「だれが出席・欠席したか」をここに送ってきます。
@@ -17,7 +18,8 @@ const SECRET = 'ここに合言葉';   // ← NANA Support の「参加記録 �
 const SHEET_ID = '1LB24cc6LTDr2vjWspo_GD8tI6QsYJ1Y7x2V4LCLdo_0';
 const TAB = '参加記録';
 const SUM_TAB = '参加回数';
-const ENTRY_TAB = 'エントリー一覧';
+const ENTRY_TAB = 'エントリー一覧';   // 見る用（1人1行）。正は下の DATA_TAB
+const DATA_TAB = 'エントリーデータ'; // エントリーの正（1件1行）。見出しは BOT が送ってくる
 const HEAD = ['キー', '日付', 'イベント名', 'イベントID', 'ユーザーID', '名前', '申込', 'チーム', 'VC（分）', 'チェックイン', '状態'];
 
 /** 最初に1回だけ ▶実行：スプレッドシートを使う許可を出して、「参加記録」「参加回数」タブを作る */
@@ -376,17 +378,10 @@ function cancel_(ss, u, b) {
   return { ok: true };
 }
 
-/** 運営募集への応募（そのイベントの運営募集期間だけ） */
+/** 運営募集への応募：運営スタッフ募集はやめたので受け付けない（前の版のHPから送られてきたとき用） */
 function staff_(ss, u, b) {
-  const e = findEvent_(ss, b);
-  if (!e) return { ok: false, error: 'イベントが見つかりません' };
-  const o = when_(e['運営募集開始'], false), c = when_(e['運営募集締切'], true), now = new Date();
-  if (!o || now < o || (c && now >= c)) return { ok: false, error: 'いまはこのイベントの運営を募集していません' };
-  if (active_(myRows_(ss, u.id), e, ['staff']).length && !b.update) return { ok: false, error: 'もう応募しています（マイページで確認・取り消しできます）' };
-  const id = enqueue_(ss, 'staff', u, evKey_(e), { roles: (b.roles || []).slice(0, 24), note: String(b.note || '').slice(0, 300) });
-  return { ok: true, id: id };
+  return { ok: false, error: '運営スタッフの募集は終了しました。お手伝いしたい方は、Discordのお問い合わせから連絡してください。' };
 }
-
 /** マイページ：自分の受付とチーム */
 function me_(b) {
   const u = session_(b.session);
@@ -414,22 +409,13 @@ function interest_(b) {
   }
 }
 
-/* ---------- 掲示板（C-4・C-5）：登録は確認待ちで受け取り、確認（ルール＋AI）と掲載はNANA Supportが決める ---------- */
+/* ---------- 掲示板：HPの掲示板はなくしたので受け付けない（前の版のHPから送られてきたとき用） ---------- */
 function board_(ss, u, b) {
-  const p = b.post || {};
-  const need = ['title', 'category', 'body'];
-  for (const k of need) if (!String(p[k] || '').trim()) return { ok: false, error: '入力されていない項目があります' };
-  if (/募集/.test(p.category) && !/有償|無償/.test(String(p.paid || ''))) return { ok: false, error: '募集は「有償／無償」を必ず選んでください' };
-  const clean = {}; Object.keys(p).forEach((k) => { clean[k] = String(p[k] || '').slice(0, k === 'body' ? 1500 : 200); });
-  const id = enqueue_(ss, 'board', u, { sid: '', name: clean.title, date: clean.date || '' }, clean);
-  return { ok: true, id: id, state: '確認待ち' };
+  return { ok: false, error: '掲示板の受付は終了しました。提携のご相談は、Discordのお問い合わせから連絡してください。' };
 }
-/** 通報：ログインなしでもOK（同じ端末からの重複はHP側で抑える）。数えて非表示にするのはNANA Support */
+/** 通報（掲示板の投稿あて）：掲示板をなくしたので受け付けない */
 function report_(b) {
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-  const u = session_(b.session) || { id: '', name: '（ログインなし）' };
-  enqueue_(ss, 'report', u, { sid: String(b.postId || ''), name: '', date: '' }, { postId: String(b.postId || ''), reason: String(b.reason || '').slice(0, 300) });
-  return { ok: true };
+  return { ok: false, error: '掲示板の受付は終了しました' };
 }
 
 /* ==================================================================
@@ -437,7 +423,8 @@ function report_(b) {
  * ================================================================== */
 function botOp_(b) {
   const ss = SpreadsheetApp.openById(SHEET_ID);
-  if (b.op === 'ping') return { ok: true, version: 2 };
+  if (b.op === 'ping') return { ok: true, version: 3 };
+  if (b.op === 'entriesSync') return entriesSync_(ss, b);
   if (b.op === 'pull') {
     const sh = tab_(ss, Q_TAB, Q_HEAD);
     const list = rows_(sh, Q_HEAD.length).map((r) => ({ id: r[0], at: r[1], type: r[2], sid: r[3], name: r[4], date: r[5], userId: r[6], userName: r[7], data: safe_(r[8]), state: r[9] }))
@@ -466,6 +453,37 @@ function botOp_(b) {
   }
   if (b.op === 'archive') return { ok: true, n: archive_(ss, b.rows || []) };
   return { ok: false, error: '知らない操作です' };
+}
+
+/** エントリーデータ（エントリーの正）。BOTが送ってきたイベントの行をまるごと入れかえて（onlyIfEmpty のときは
+ *  タブが空のときだけ書く＝最初の1回）、タブの全部の行を返す。運営が手で直した行も、そのまま BOT が読み直す。 */
+function entriesSync_(ss, b) {
+  const head = b.head || [];
+  if (!head.length) return { ok: false, error: '見出しがありません' };
+  let sh = ss.getSheetByName(DATA_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(DATA_TAB);
+    sh.setFrozenRows(1);
+    // 見るのは「イベント名・種類・ユーザーID・名前・チーム名・チーム番号・受付日時」。ほかはBOT用なので隠す
+    [1, 9, 10, 11, 12, 13, 14, 15, 16].forEach((c) => { if (c <= head.length) sh.hideColumns(c); });
+  }
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#2a1f45').setFontColor('#ffffff');
+  const last = sh.getLastRow();
+  const old = last > 1 ? sh.getRange(2, 1, last - 1, head.length).getDisplayValues() : [];
+  const ids = {};
+  (b.eventIds || []).forEach((id) => { ids[String(id)] = true; });
+  const used = old.filter((r) => r.some((c) => String(c).trim()));
+  let wrote = false;
+  if ((b.eventIds || []).length && (!b.onlyIfEmpty || !used.length)) {
+    const keep = used.filter((r) => !ids[String(r[0]).trim()]);
+    const all = keep.concat((b.rows || []).map((r) => head.map((_, i) => String(r[i] == null ? '' : r[i]))));
+    if (last > 1) sh.getRange(2, 1, last - 1, Math.max(head.length, sh.getLastColumn())).clearContent();
+    if (all.length) sh.getRange(2, 1, all.length, head.length).setNumberFormat('@').setValues(all);
+    wrote = true;
+  }
+  if (b.read === false) return { ok: true, wrote: wrote };
+  const n = sh.getLastRow();
+  return { ok: true, wrote: wrote, rows: n > 1 ? sh.getRange(2, 1, n - 1, head.length).getDisplayValues() : [] };
 }
 
 /** 過去のイベント（D-2）：イベント名＋日付が同じ行は書きかえ、なければ足す。見出しは変えない */
