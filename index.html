@@ -648,6 +648,36 @@ footer span{background:none;padding:0}
   .topNews ul.news .tg{grid-column:2}
   .topSub{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ---------- イベント詳細：手書きメモ配置（2026-12-16） ----------
+   左にイベント名・下にタグ、右上に日付と大きな「エントリーする」ボタン、
+   日付の下に広める・気になる、区切り線の下に概要・ルール・応募／募集条件を縦に。 */
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 36px;align-items:start}
+.dleft{min-width:0}
+.dhead .dleft h2.dname{margin:0 0 14px}
+.dhead .dtags{grid-column:auto}
+.dright{display:grid;gap:12px;justify-items:end;text-align:right}
+.dtoprow{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:flex-end}
+.dtoprow .ddate{margin:0;white-space:nowrap}
+.dEntryBtn{display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:14px 38px;border:0;border-radius:999px;background:var(--pink);color:#fff;font:800 20px "M PLUS 1p","Noto Sans JP",sans-serif;cursor:pointer;box-shadow:0 8px 24px #ff3fd055;white-space:nowrap}
+.dEntryBtn:hover{filter:brightness(1.08)}
+.dEntryBtn.off,.dEntryBtn:disabled{background:var(--panel2);color:var(--muted);box-shadow:none;cursor:not-allowed;font-size:16px}
+.dshare .pf-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.dshare .pf-btn{min-height:44px;padding:8px 16px;border-radius:12px;font-weight:700}
+.dright .dstat{justify-self:end}
+.dright .dback{margin:0!important}
+.ddivide{border:0;border-top:2px solid var(--line);margin:2px 0 18px}
+.dgrid.dstack{grid-template-columns:minmax(0,1fr)!important}
+.dgrid.dstack .dlinks{margin-top:12px}
+@media(max-width:760px){
+  .dhead{grid-template-columns:minmax(0,1fr)}
+  .dright{justify-items:start;text-align:left}
+  .dtoprow{justify-content:flex-start;width:100%}
+  #dEntryTop{flex:1 1 100%}
+  .dEntryBtn{width:100%}
+  .dshare .pf-row{justify-content:flex-start}
+  .dright .dstat{justify-self:start}
+}
 </style>
 </head>
 <body>
@@ -1140,20 +1170,28 @@ const renderDetail = (e) => {
   $("#detailBody").innerHTML = `
     ${e.image ? `<figure class="dimg st" style="--c:${GC[e.game] || "var(--violet)"}"><img src="${esc(e.image)}" alt="${esc(e.name)}" loading="lazy" onerror="this.parentNode.remove()"></figure>` : ""}
     <div class="dhead st" style="--c:${GC[e.game] || "var(--violet)"}">
-      <div class="dtags">${kindChips(e)}${gameChips(e)}${typeChip(e)}${tentChip(e)}${e === nextEv ? '<span class="nx">NEXT</span>' : ""}<a class="back dback" href="#events">◀ イベント一覧へ</a></div>
-      <div class="dmain"><h2 class="dname">${nameHtml(e.name)}</h2>
-      <p class="ddate">${esc(e.date)}</p></div>
-      <div class="dstat"><span class="lb">募集状況</span>${stChip(e.status || "調整中")}</div>
+      <div class="dleft">
+        <h2 class="dname">${nameHtml(e.name)}</h2>
+        <div class="dtags">${kindChips(e)}${gameChips(e)}${typeChip(e)}${tentChip(e)}${e === nextEv ? '<span class="nx">NEXT</span>' : ""}</div>
+      </div>
+      <div class="dright">
+        <div class="dtoprow"><p class="ddate">${esc(e.date)}</p><div id="dEntryTop"></div></div>
+        <div id="dShareTop" class="dshare"></div>
+        <div class="dstat"><span class="lb">募集状況</span>${stChip(e.status || "調整中")}</div>
+        <a class="back dback" href="#events">◀ イベント一覧へ</a>
+      </div>
     </div>
-    <div class="dgrid">
+    <hr class="ddivide">
+    <div class="dgrid dstack">
       <div class="card st c-ov" style="animation-delay:.06s"><h3>イベント概要</h3><dl class="spec">
         ${row("ゲーム", esc(e.games.join("／") || "—"))}${row("内容", rich(e.detail))}${row("定員", esc(e.capacity || ""))}${row("備考", e.note ? rich(e.note) : "")}
-      </dl></div>
-      <div class="card st c-ap" style="animation-delay:.12s"><h3>募集</h3><dl class="spec">
+      </dl>${(e.links || []).some((l) => l.url) ? `<div class="dlinks">${(e.links || []).filter((l) => l.url).map((l) => `<a class="btn"${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>` : ""}</div>
+      ${e.rules && e.rules.length ? `<div class="card st c-rl" style="animation-delay:.12s"><h3>ルール</h3>${list(e.rules)}</div>` : ""}
+      <div class="card st c-ap" style="animation-delay:.18s"><h3>応募・募集条件</h3>
+        ${e.conditions && e.conditions.length ? list(e.conditions) : ""}
+        <dl class="spec">
         ${row("募集状況", stChip(e.status || "調整中"))}${row("募集期間", esc((e.period || "").replace(/\s*[-〜～~]\s*(?=\d{4}\/)/, " 〜 ")))}${row("参加方法", esc(e.apply || ""))}${(e.staffRoles || e.staffOpen) ? row("運営スタッフ募集", esc([e.staffRoles, (e.staffOpen || e.staffClose) ? `募集期間：${md(e.staffOpen)}〜${md(e.staffClose)}` : "", "このページの下の「運営スタッフ募集」から応募できます（Discordでログイン）"].filter(Boolean).join("　"))) : ""}${row("配信について", '<a href="#guide">参加する皆さまへの注意事項 ▶</a>')}
-      </dl></div>
-      ${e.conditions && e.conditions.length ? `<div class="card st c-cd" style="animation-delay:.18s"><h3>応募条件</h3>${list(e.conditions)}</div>` : ""}${e.rules && e.rules.length ? `<div class="card st c-rl" style="animation-delay:.22s"><h3>ルール</h3>${list(e.rules)}</div>` : ""}
-      ${(e.links || []).some((l) => l.url) ? `<div class="dlinks st">${(e.links || []).filter((l) => l.url).map((l) => `<a class="btn"${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>` : ""}
+        </dl></div>
     </div>
     <div id="dExtra"></div>
     <div class="dnav st">${prev ? `<a class="tbtn" href="#${prev.id}">◀ ${esc(prev.name)}</a>` : "<span></span>"}${next ? `<a class="tbtn" href="#${next.id}">${esc(next.name)} ▶</a>` : ""}</div>`;

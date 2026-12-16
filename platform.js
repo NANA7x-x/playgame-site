@@ -182,9 +182,22 @@
   }
 
   /* ---------- イベント詳細：エントリー・運営募集・気になる・シェア ---------- */
+  /* 詳細ページ上部の大きな「エントリーする」ボタン（手書きメモ配置）。
+     押すと下のエントリー欄へ移動する。募集の状態で文言を変える。 */
+  function entryTopBtn(e) {
+    const ph = entryPhase(e);
+    if (ph === "open") return `<button type="button" class="dEntryBtn" data-act="gotoEntry">${full(e) ? "キャンセル待ちで申し込む" : "エントリーする"}</button>`;
+    if (ph === "closed") return `<button type="button" class="dEntryBtn off" disabled>募集は締め切りました</button>`;
+    if (ph === "before") return `<button type="button" class="dEntryBtn off" disabled>募集前</button>`;
+    return `<button type="button" class="dEntryBtn off" disabled>申込不要</button>`;
+  }
   function detail(e, el) {
     if (!el) return;
-    el.innerHTML = `<div class="pf">${entryCard(e)}${staffCard(e)}<div class="card st"><h3>📣 広める</h3><div class="pf-row">${likeBtn(e)}${shareBtns(e)}</div></div></div>`;
+    el.innerHTML = `<div class="pf" id="dEntryCard">${entryCard(e)}${staffCard(e)}</div>`;
+    const top = $("#dEntryTop"), share = $("#dShareTop");
+    if (top) top.innerHTML = entryTopBtn(e);
+    if (share) share.innerHTML = `<div class="pf-row"><span class="pf-note">📣 広める（リンクシェア）</span>${likeBtn(e)}${shareBtns(e)}</div>`;
+    [top, share].forEach((x) => { if (!x) return; x._ev = e; if (!x.dataset.bound) { x.dataset.bound = "1"; bind(x, null); } });
     const fill = sessionStorage.getItem("pg-join-fill"), jf = el.querySelector('form[data-form="teamJoin"]');
     if (fill && jf) { jf.code.value = fill; sessionStorage.removeItem("pg-join-fill"); jf.scrollIntoView({ block: "center" }); }
     if (!el.dataset.bound) { el.dataset.bound = "1"; bind(el, null); }
@@ -240,6 +253,7 @@
       const e = cur();
       const b = ev.target.closest("[data-act]"); if (!b) return;
       const act = b.dataset.act;
+      if (act === "gotoEntry") { const t = $("#dEntryCard"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
       if (act === "login") return login(location.hash);
       if (act === "logout") return logout();
       if (act === "recheck") { await loadMe(); return rerender(); }
