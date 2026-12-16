@@ -738,7 +738,8 @@ const loadSheet = async () => {
   };
   const [ev, nw, ar] = await Promise.all([get(S.tabs.events).catch(() => null), get(S.tabs.news).catch(() => null), get(S.tabs.archive).catch(() => null)]);
   if (ev && ev.length) window.SITE.events = ev.map((r) => {
-    const d = ymd(r["日付"]);
+    // gviz CSVでは「月」「日付」の見出しと一部の値が空で返るため、「日時」から補う
+    const d = ymd(r["日付"]) || ymd(r["日時"]);
     return { month: ym(r["月"]) || (d ? d.slice(0, 7) : ""), d, date: r["日時"] || (d ? d.replace(/-/g, "/") : "日程調整中"),
       type: r["種類"] || "メイン", game: r["ゲーム"], name: r["イベント名"] || "イベント名未定", detail: r["詳細"] || "未定",
       confirmed: /^(済|確定|確定済み|○|◯|TRUE|true|yes|1)$/.test(r["確定"] || "") || /^確定済/.test(r["予定確定日"] || ""), fixOn: r["予定確定日"] || "", status: r["募集状況"] || "調整中", period: r["募集期間"], open: r["募集開始"] || "", close: r["募集締切"] || "", capacity: r["定員"], conditions: lines(r["応募条件"]), apply: r["参加方法"], staffRoles: r["運営の役割"] || "", staffOpen: r["運営募集開始"] || "", staffClose: r["運営募集締切"] || "",
